@@ -74,13 +74,13 @@
         <h1 id="page-title">Knowsy Breadboard Lab</h1>
         <div class="kn-arrival-grid">
           <div>
-            <p class="lead">A virtual breadboard for Rutgers’ Digital Logic Design and Principles of EE&nbsp;II labs. Students can wire switches, LEDs, passives and 74LS chips with their datasheet pinouts the way they would at the bench, and a schematic draws itself from the wiring. I started the simulator in May 2026, led its three-person team and built its circuit solver, breadboard editor and schematic renderer.</p>
+            <p class="lead">A virtual breadboard for Rutgers’ Digital Logic Design and Principles of EE&nbsp;II labs. Students can wire switches, LEDs, passives and 74LS chips with their datasheet pinouts the way they would at the bench, and a schematic draws itself from the wiring. I started the simulator in May 2026, led its three-person team through August 2026 and built its circuit solver, breadboard editor and schematic renderer.</p>
             <div class="links">
               <a class="pill pill--light" href="#try-circuit" data-arrive-focus>Probe the Lab 1 circuit <span class="arr kn-arr-down" aria-hidden="true">↓</span></a>
             </div>
           </div>
           <dl class="kn-facts">
-            <div><dt>Status</dt><dd>Pre-release, not yet in front of students</dd></div>
+            <div><dt>Status</dt><dd>Pre-release when my part ended, not in front of students</dd></div>
             <div><dt>Team</dt><dd>3 people, one of seven module teams on Prof. Dov Kruger’s Knowsy platform</dd></div>
             <div><dt>Built with</dt><dd>JavaScript with no math libraries</dd></div>
             <div><dt>Labs</dt><dd>8 guided labs, 90 auto-checked steps</dd></div>
@@ -317,7 +317,7 @@
         <div class="kn-analog-copy">
           <h2 class="case-h2" id="analog-title">The analog side</h2>
           <p class="body-2">For the EE&nbsp;II labs I built a modified-nodal-analysis solver over complex admittances. It covers resistors, capacitors, inductors and an ideal op-amp, solves with dense complex Gaussian elimination and partial pivoting, and drives the oscilloscope and the Bode plotter.</p>
-          <p class="body-2">The EE&nbsp;II guided lab mixes 12 Morse-keyed tones into one input signal. A student tunes a bandpass filter onto one channel, with a Q of at least 20 and every other channel 20&nbsp;dB down, and the lab decodes that channel’s three-letter word. Today the guided lab completes with a passive series RLC filter.</p>
+          <p class="body-2">The EE&nbsp;II guided lab mixes 12 Morse-keyed tones into one input signal. A student tunes a bandpass filter onto one channel, with a Q of at least 20 and every other channel 20&nbsp;dB down, and the lab decodes that channel’s three-letter word. As built, the guided lab completes with a passive series RLC filter.</p>
           <div class="kn-formula" aria-label="Corner frequency check">
             <math display="block" aria-label="f c equals 1 over 2 pi R C, which is about 1.59 kilohertz for 1 kilohm and 100 nanofarads"><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac><mo>≈</mo><mn>1.59</mn><mspace width="0.2em"/><mtext>kHz</mtext></math>
             <p>for R&nbsp;=&nbsp;1&nbsp;kΩ and C&nbsp;=&nbsp;100&nbsp;nF, the circuit in the capture</p>
@@ -424,7 +424,7 @@
         <div class="kn-mine-copy">
           <p class="lead">I wrote the work split, with file ownership and API contracts for each teammate, and merged my teammates’ work into the module.</p>
           <p class="body-2">I built the breadboard UX, the schematic renderer, the debugging tools, the circuit solver and most of the logic engine. A teammate built the sequential simulator (latches, flip-flops and the 555) and early Lab 4 work. Builds export to Verilog with a testbench.</p>
-          <p class="kn-status"><span class="kn-status-dot" aria-hidden="true"></span>Pre-release, not yet in front of students.</p>
+          <p class="kn-status"><span class="kn-status-dot" aria-hidden="true"></span>Pre-release when my part ended in August 2026, not in front of students.</p>
         </div>
       </div>
     </section>
