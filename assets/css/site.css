@@ -117,7 +117,7 @@ h3, .h3 { font-family: var(--serif); font-weight: 500; font-size: clamp(24px, 2.
 .measure { max-width: 38em; }
 
 /* ------------------------------------------------------------------ world light: prebuilt layers, crossfaded */
-.world-light { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.world-light { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
 .world-light i { position: absolute; inset: 0; opacity: 0; transition: opacity var(--t-light) var(--ease); }
 .world-light i.on { opacity: 1; }
 .world-light [data-light="hall"]   { background: radial-gradient(70vmax 55vmax at 18% 4%, rgb(226 196 160 / .12), transparent 62%), radial-gradient(90vmax 60vmax at 50% 120%, rgb(226 196 160 / .04), transparent 60%); }
@@ -328,7 +328,9 @@ body:not([data-world]) .nav-wrap[data-scrim="kuiper"]::before { left: var(--shee
 .depth-camera { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1635 / 962;
   width: max(100cqw, 100cqh * 1.69958); height: max(100cqh, 100cqw * .58838); aspect-ratio: auto;
   left: calc((100cqw - max(100cqw, 100cqh * 1.69958)) / 2); top: calc((100cqh - max(100cqh, 100cqw * .58838)) / 2); }
-.plane { position: absolute; inset: 0; transform: scale(1.08); }
+/* each plane is 108% of the camera by size, not by scale(1.08): a browser that draws on the CPU resamples a scaled
+   layer on every frame, and a sized one is drawn once (depth-room.js only ever translates it) */
+.plane { position: absolute; inset: -4%; }
 .depth-room.is-live .plane { will-change: transform; }
 .plane > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .depth-fire { position: absolute; left: calc(1290 / 1635 * 100%); top: calc(470 / 962 * 100%); width: calc(320 / 1635 * 100%); height: calc(300 / 962 * 100%); transform-origin: 50% 100%; }
@@ -364,8 +366,8 @@ body:not([data-world]) .nav-wrap[data-scrim="kuiper"]::before { left: var(--shee
 .sound-toggle[aria-pressed="true"] { color: rgb(var(--sun)); }
 .sound-toggle[aria-pressed="true"] .wv { display: inline; }
 .sound-toggle[aria-pressed="true"] .mt { display: none; }
-@property --gx { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
-@property --gy { syntax: "<percentage>"; inherits: true; initial-value: -10%; }
+@property --gx { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --gy { syntax: "<percentage>"; inherits: false; initial-value: -10%; }
 
 /* ------------------------------------------------------------------ PLAYER (listen.js) */
 .player { min-width: 0; padding: 16px 18px 18px; border-radius: 16px; background: rgb(var(--ink-rgb) / .035); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .08); }
@@ -565,6 +567,33 @@ body:not([data-world]) .nav-wrap[data-scrim="kuiper"]::before { left: var(--shee
   .glass--paper, [data-world="kuiper"] .glass, .nav[data-world="kuiper"] { background: #f6f2e9; }
 }
 
+/* ------------------------------------------------------------------ LITE TIER (tier.js sets html.lite)
+   Some browsers draw every layer on the CPU: graphics acceleration switched off, a blocked GPU, most remote
+   desktops. There a backdrop blur or a blend mode costs tens of milliseconds a frame (measured on the Room of
+   Days stage: 44 ms a frame with the pointer moving, against 11 ms drawn this way). So the same rooms are drawn
+   the cheap way: glass keeps its tint, rim and sheen over an opaque base, the hearth's light is laid on without
+   a blend mode and only where it falls, and the planes move in whole pixels (depth-room.js). html.still, the
+   governor's last step, also parks the fire. Nothing here applies to a browser that composites on the GPU. */
+.lite .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgb(var(--wl) / .085), rgb(var(--wl) / .02) 70%), #1c1815; }
+.lite .glass--paper, .lite [data-world="kuiper"] .glass { background: linear-gradient(180deg, #fffdf8, #f8f3e8); }
+.lite .nav { background: linear-gradient(180deg, rgb(var(--wl) / .07), rgb(var(--wl) / .02)), #121316; }
+.lite .nav[data-world="kuiper"] { background: linear-gradient(180deg, #fdfaf3, #f6f0e4); }
+.lite .rod-plate { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgb(var(--wl) / .085), rgb(var(--wl) / .02) 70%), rgb(24 18 14 / .95); }
+.lite .hearth-glow, .lite .hearth-flare { mix-blend-mode: normal; inset: 30% 0 0 58%; }
+.lite .hearth-glow { background: radial-gradient(42.9% 42.9% at 72.9% 54.3%, rgb(255 150 70 / .10), rgb(255 150 70 / .035) 45%, transparent 100%); }
+.lite .hearth-flare { background: radial-gradient(38.1% 37.1% at 72.9% 57.1%, rgb(255 160 80 / .22), rgb(255 140 60 / .06) 50%, transparent 100%); }
+.lite .room-light { display: none; }
+/* the stage: one opaque picture of the room at rest with the live fire over it. Four translucent full-screen planes
+   cost about 9 ms each per frame on the CPU; the fire alone redraws a patch the size of the hearth. */
+.flat-room { display: none; position: absolute; inset: -4%; }
+.flat-room > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.lite .depth-room.has-flat .flat-room { display: block; }
+.lite .depth-room.has-flat .depth-camera > .plane:not(.plane--fire) { display: none; }
+.lite .depth-room.has-flat .plane { will-change: auto; }
+.still .depth-room .fire-sway, .still .depth-room .depth-fire img, .still .depth-room .hearth-glow { animation: none !important; }
+.still .depth-fire img { opacity: 0 !important; }
+.still .depth-fire img[data-frame="b"] { opacity: 1 !important; }
+
 
 /* ================================================================== SHARED COMPOSITIONS
    Layouts of the components above as the homepage arranges them. Case pages reuse them as is.
@@ -582,10 +611,12 @@ body:not([data-world]) .nav-wrap[data-scrim="kuiper"]::before { left: var(--shee
 .rod-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 2; display: flex; align-items: center; padding: calc(var(--nav-top) + var(--nav-h) + 12px) 0 84px; pointer-events: none; }
 .rod-plate {
   pointer-events: auto; width: min(500px, 42vw); margin-left: var(--plate-shift, 0px); padding: 30px 32px 28px;
+  -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%);
+  contain: layout style;
   background:
     linear-gradient(180deg, rgb(var(--wl) / .085), rgb(var(--wl) / .02) 70%),
     linear-gradient(rgb(255 252 246 / .06), rgb(255 252 246 / .025)),
-    rgb(20 15 11 / .55); /* the base alone keeps the copy legible in an engine that reports blur but does not draw it */
+    rgb(20 15 11 / .66); /* the base alone keeps the copy legible in an engine that reports blur but does not draw it */
 }
 .rod-plate h2 { font-size: clamp(50px, 4.6vw, 72px); white-space: nowrap; margin-bottom: 18px; }
 .rod-p1 { font-size: 17px; line-height: 1.55; color: var(--text); margin-bottom: 12px; }
@@ -649,8 +680,6 @@ body:not([data-world]) .nav-wrap[data-scrim="kuiper"]::before { left: var(--shee
 .pen-actions { display: flex; gap: 2px; margin-right: -8px; }
 .pen-copy h3 { margin-bottom: 12px; }
 .pen-copy .body-2 { font-size: 15px; }
-.pen-result { margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.6; color: var(--text); }
-.pen-result .num { font-size: 13.5px; }
 .pen-method { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--text-3); }
 .erase-card { padding: clamp(20px, 2.4vw, 30px); display: flex; flex-direction: column; }
 .erase-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 14px; }
@@ -741,14 +770,13 @@ body:not([data-world]) .nav-wrap[data-scrim="kuiper"]::before { left: var(--shee
   .eq-tabs { display: flex; flex-wrap: wrap; width: 100%; max-width: 100%; border-radius: 23px; }
   .eq-tabs button { flex: 1 1 auto; white-space: nowrap; min-height: 40px; padding: 0 13px; }
   .pen-method { font-size: 12.5px; }
-  .pen-result { margin: 14px 0 10px; padding: 10px 0; font-size: 14px; }
   .bench-shot figcaption, .bench-fig figcaption { font-size: 13px; }
   .bench-line { font-size: 14px; }
   .facts div { padding: 9px 0; }
   .facts dd { font-size: 14.5px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .rod-plate, .tilt-pill { background: #1b1714; }
+  .rod-plate, .tilt-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: #1b1714; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .rod-plate, .tilt-pill { background: #1b1714; }

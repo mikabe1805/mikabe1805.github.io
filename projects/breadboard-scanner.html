@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Breadboard Scanner | Mika Be</title>
+  <meta name="description" content="I built a scanner that places the wire ends of a breadboard in the right row from phone video. Try reading one wire end across 25 frames." />
+  <meta name="author" content="Mika Be" />
+  <link rel="canonical" href="https://mikabe1805.github.io/projects/breadboard-scanner.html" />
+  <meta name="theme-color" content="#14110f" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Mika Be" />
+  <meta property="og:title" content="Breadboard Scanner | Mika Be" />
+  <meta property="og:description" content="I built a computer vision tool that reads wire connections on a physical breadboard from phone footage. Try reading one wire end across 25 frames." />
+  <meta property="og:url" content="https://mikabe1805.github.io/projects/breadboard-scanner.html" />
+  <meta property="og:image" content="https://mikabe1805.github.io/assets/scanner-play/p05.webp" />
+  <meta property="og:image:alt" content="A phone video frame showing the orange wire near rows 10 and 11 on my op-amp breadboard." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="../favicon.ico" sizes="32x32" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <!-- font preloads over http only: from file:// a crossorigin preload is blocked (origin null) and the faces would not load -->
+  <script>if (location.protocol !== "file:") ["EBGaramond-Variable", "Inter-Regular"].forEach(function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = ""; l.href = "../assets/fonts/" + f + ".woff2"; document.head.appendChild(l); });</script>
+  <script>(function () { try { var t = (/[?&]tier=(full|lite|still)/.exec(location.search) || [])[1] || sessionStorage.getItem("mb-tier"); if (t === "lite" || t === "still") { document.documentElement.classList.add("lite"); if (t === "still") document.documentElement.classList.add("still"); } } catch (e) {} })();</script>
+  <link rel="stylesheet" href="../assets/css/site.css" />
+  <link rel="stylesheet" href="../assets/css/case-scanner.css" />
+  <noscript><link rel="stylesheet" href="../assets/css/noscript.css" /></noscript>
+  <script src="../assets/js/core.js" defer></script>
+  <script src="../assets/js/tier.js" defer></script>
+  <script src="../assets/js/case-scanner.js" defer></script>
+</head>
+<body data-world="scanner" data-room="Breadboard Scanner" data-base="../">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav-wrap">
+    <nav class="nav glass" data-fixed aria-label="Main">
+      <a class="nav-name" href="../index.html">Mika Be</a>
+      <span class="nav-room empty"><i aria-hidden="true"></i><span></span></span>
+      <span class="nav-links">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#about">About</a>
+        <a href="../Mika-Be_Resume.pdf" target="_blank" rel="noopener">Résumé<span class="arr" aria-hidden="true">↗</span></a>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============================================================ BREADBOARD SCANNER
+         Every number is in the scanner repo's own results files (clear-sightings-v2-2026-11-17/RESULTS.md: the blind
+         read of November 17, and the two-read union by local replay); the 416 tests were re-run on 2026-11-20 with no
+         API key set, all passing. The round ("Your turn") plays on the 25 frames the scanner's registry holds for
+         board M4: its facts and the provenance of its pictures are at the top of assets/js/scanner-play.js. Under it,
+         how the scanner works: four numbered specs run down the left and each one's evidence sits beside it. The Tilt
+         Compass and the coverage plan are drawn from the Coverage Assistant's own report for board M4 on 2026-11-20:
+         every dot, bar, count and readout sentence is that report's data, and the tool's own screen opens from the
+         caption. -->
+    <section class="room scanner-case" id="scanner" aria-labelledby="scanner-title">
+      <div class="wrap">
+        <div class="scan-head">
+          <div>
+            <p class="kicker">Independent computer vision project · November 2026</p>
+            <h1 id="scanner-title" tabindex="-1" data-room-heading>Breadboard Scanner</h1>
+          </div>
+          <p class="body-2">I built a scanner that places the wire ends of my op-amp breadboard in the right row from a phone video. It registers every frame to the hole grid, cuts close-ups of each end from several angles, and has a vision model read them. An end that no frame shows clearly stays unplaced.</p>
+        </div>
+        <dl class="scan-scan-facts">
+          <div><dt>wire ends of my op-amp lab build placed in the right row, from two model reads of one phone clip</dt><dd><b class="num">14</b> of 23</dd></div>
+          <div><dt>ends placed in a wrong row. When a close-up does not show the end, the reader answers unclear</dt><dd><b class="num">0</b> wrong</dd></div>
+          <div><dt>local tests passed on November 20 without a model call. Python, OpenCV and NumPy</dt><dd><b class="num">416</b> tests</dd></div>
+        </dl>
+
+        <!-- the round: one wire end, read by the visitor and then by the scanner (assets/js/scanner-play.js). The
+             tracer's proposal and the reader's three verdicts and notes are the scanner's own records for this end,
+             as written. Without a script the frame shows with those records (noscript.css). -->
+        <div class="scan-play" id="scanner-play" data-scan-play data-phase="look" data-load-js="assets/js/scanner-play.js" data-reveal>
+          <div class="scan-play-grid">
+            <div class="scan-play-top">
+              <div class="scan-play-kick">
+                <p class="scan-play-kicker"><i aria-hidden="true"></i><span data-play-kicker>Your turn</span></p>
+                <button class="text-btn" type="button" data-play-skip>Skip to the result</button>
+              </div>
+              <h2 class="scan-play-head" data-play-head>Which hole does the orange wire go into?</h2>
+            </div>
+            <div class="scan-play-fig">
+              <div class="scan-play-frame">
+                <div class="scan-play-stage" data-play-stage tabindex="0" role="application" aria-roledescription="picture" aria-label="One frame of the clip, close on rows 4 to 16 of the board. An orange wire crosses a red one and ends beside rows 10 and 11." aria-describedby="scan-play-keys">
+                  <img class="scan-play-poster" data-src="../assets/scanner-play/p05.webp" alt="" width="600" height="800" decoding="async" />
+                  <noscript><img class="scan-play-poster" src="../assets/scanner-play/p05.webp" alt="" width="600" height="800" /></noscript>
+                  <canvas class="scan-play-cv" data-play-canvas></canvas>
+                  <div class="scan-play-marks" data-play-marks aria-hidden="true"></div>
+                  <div class="scan-play-lamps" data-play-lamps aria-hidden="true"></div>
+                  <p class="scan-play-chip" data-play-chip aria-hidden="true">1 frame of the clip</p>
+                  <p class="scan-play-hint" data-play-hint aria-hidden="true"></p>
+                </div>
+              </div>
+              <div class="scan-play-strip">
+                <div class="scan-play-track" data-play-ticks data-kind="frames" aria-hidden="true"></div>
+                <input class="scan-play-range" type="range" min="1" max="25" step="1" value="6" data-play-frames aria-label="Frame of the clip" disabled />
+                <input class="scan-play-range" type="range" min="0" max="18" step="1" value="0" data-play-focus aria-label="Focus height above the board" disabled hidden />
+                <p class="scan-play-ends" aria-hidden="true"><span data-play-end>camera left</span><span data-play-end>camera right</span></p>
+              </div>
+            </div>
+            <div class="scan-play-acts">
+              <button class="pill pill--light" type="button" data-play-go disabled>Pick a hole first</button>
+              <button class="text-btn" type="button" data-play-again hidden>Play again</button>
+            </div>
+            <div class="scan-play-say" data-play-say><p>This is one frame from a phone video of my breadboard. Tap the hole you think its end is plugged into.</p></div>
+            <dl class="scan-play-reads">
+              <div data-read="one"><dt>You, from one frame</dt><dd><b data-read-hole></b><span data-read-mark></span></dd></div>
+              <div data-read="all"><dt>You, from the whole clip</dt><dd><b data-read-hole></b><span data-read-mark></span></dd></div>
+              <div data-read="scan"><dt>The scanner</dt><dd><b data-read-hole></b><span data-read-mark></span></dd></div>
+            </dl>
+            <ol class="scan-play-notes" data-play-notes hidden>
+              <li data-note="tracer"><span class="scan-play-src">Wire tracer</span><span class="scan-play-verdict"><span class="scan-badge scan-badge--hole">a11</span></span><span class="scan-play-quote scan-play-quote--plain">Its proposal for this end, before any close-up is read.</span></li>
+              <li data-note="0"><span class="scan-play-src">Frame 6</span><span class="scan-play-verdict"><span class="scan-badge" data-v="none">unclear</span></span><span class="scan-play-quote">“End or hole entry is obscured or ambiguous.”</span></li>
+              <li data-note="1"><span class="scan-play-src">Frame 22</span><span class="scan-play-verdict"><span class="scan-badge" data-v="none">unclear</span></span><span class="scan-play-quote">“End hidden by crossing wire.”</span></li>
+              <li data-note="2"><span class="scan-play-src">Frame 17</span><span class="scan-play-verdict"><span class="scan-badge" data-v="clear">bare_lead_in_hole</span><span class="scan-badge scan-badge--hole">a10</span></span><span class="scan-play-quote">“Bare lead enters hole.”</span></li>
+            </ol>
+            <dl class="scan-play-stats" data-play-stats hidden>
+              <div data-k="lit"><dt>placed in the right row</dt><dd class="num">14</dd></div>
+              <div data-k="dim"><dt>left unread</dt><dd class="num">9</dd></div>
+              <div><dt>in a wrong row</dt><dd class="num">0</dd></div>
+            </dl>
+            <p class="scan-play-fine" data-play-fine>The frames are from one phone video of my own op-amp lab build, each lined up on the board’s holes with the scanner’s registration of that frame.</p>
+            <p id="scan-play-keys" hidden>Arrow keys move a marker from hole to hole, and Enter picks the hole under it. Once the clip is open, the slider under the picture moves through its frames.</p>
+            <p class="sr-only" data-play-live aria-live="polite"></p>
+          </div>
+        </div>
+
+        <h2 class="scan-how" id="scanner-how" tabindex="-1">How the scanner works</h2>
+        <div class="scan-stage">
+          <div class="scan-specs" data-reveal>
+            <article class="scan-spec">
+              <p class="scan-spec-n num">01</p>
+              <h3>Register every frame</h3>
+              <p>OpenCV finds the hole lattice in each frame and fits a homography from board coordinates to pixels. After one confirming tap, a frame is kept only if the row numbers and letters printed on the board confirm its numbering.</p>
+            </article>
+            <article class="scan-spec">
+              <p class="scan-spec-n num">02</p>
+              <h3>Check coverage before reading</h3>
+              <p><span class="scan-file">app/coverage.py</span> takes each frame’s tilt from its homography and asks for two sharp, unobstructed views of every wire end and part lead, each 30° or more from vertical and 10° apart. A row without them comes back with the side to film it from.</p>
+            </article>
+          </div>
+
+          <figure class="scan-cov" data-scan-cov data-side="left" data-reveal>
+            <div class="scan-cov-panel">
+              <p class="scan-cov-title"><b>Video Coverage Assistant</b><span>board M4 · <span class="num">25</span> registered frames · runs locally, no model</span></p>
+              <p class="scan-cov-say">After a scan, the assistant marks each row that still needs a second clear view and names the side to film it from. This clip was filmed from too high: no side of it has a sharp view <span class="num">32°</span> from vertical.</p>
+              <div class="scan-cov-grid">
+                <div class="scan-cov-over">
+                  <div class="scan-cov-compass">
+                    <svg class="scan-cov-compass-svg" viewBox="0 0 360 300" role="img" aria-labelledby="scan-cov-compass-t scan-cov-compass-d"><title id="scan-cov-compass-t">Tilt Compass for board M4</title><desc id="scan-cov-compass-d">Each of the 25 registered frames is a dot, placed by the direction of the camera from the board and by how far the view tilts from vertical. Every dot sits inside the 32 degree ring. Each side is labelled with its best sharp view: 28.9 degrees from the right long side, which 16 frames face; 8.2 from the top short end, which 4 face; 7.1 from the left long side, which 4 face; and none from the bottom short end, whose 1 frame is too soft to count.</desc><path class="scan-cov-zone" data-zone="right" d="M255.4 78.4A104.0 104.0 0 0 1 255.4 221.6L240.4 207.3A83.2 83.2 0 0 0 240.4 92.7Z"/><path class="scan-cov-zone" data-zone="bottom" d="M251.6 225.4A104.0 104.0 0 0 1 108.4 225.4L122.7 210.4A83.2 83.2 0 0 0 237.3 210.4Z"/><path class="scan-cov-zone" data-zone="left" d="M104.6 221.6A104.0 104.0 0 0 1 104.6 78.4L119.6 92.7A83.2 83.2 0 0 0 119.6 207.3Z"/><path class="scan-cov-zone" data-zone="top" d="M108.4 74.6A104.0 104.0 0 0 1 251.6 74.6L237.3 89.6A83.2 83.2 0 0 0 122.7 89.6Z"/><circle class="scan-cov-ring" cx="180" cy="150" r="26"/><circle class="scan-cov-ring" cx="180" cy="150" r="52"/><circle class="scan-cov-ring" cx="180" cy="150" r="78"/><circle class="scan-cov-ring scan-cov-ring--need" cx="180" cy="150" r="83.2"/><line class="scan-cov-spoke" x1="188.5" y1="158.5" x2="253.5" y2="223.5"/><line class="scan-cov-spoke" x1="171.5" y1="158.5" x2="106.5" y2="223.5"/><line class="scan-cov-spoke" x1="171.5" y1="141.5" x2="106.5" y2="76.5"/><line class="scan-cov-spoke" x1="188.5" y1="141.5" x2="253.5" y2="76.5"/><rect class="scan-cov-board" x="176.5" y="141" width="7" height="18" rx="1.5"/><text class="scan-cov-deg" x="208.4" y="198.9">20°</text><text class="scan-cov-deg is-need" x="223.1" y="226.5">32°</text><g class="scan-cov-card" data-card="top" text-anchor="middle"><text class="scan-cov-card-name" x="180" y="22">top end</text><text class="scan-cov-card-best" x="180" y="36">8.2°</text></g><g class="scan-cov-card" data-card="bottom" text-anchor="middle"><text class="scan-cov-card-name" x="180" y="271">bottom end</text><text class="scan-cov-card-best" x="180" y="285">none</text></g><g class="scan-cov-card" data-card="left" text-anchor="end"><text class="scan-cov-card-name" x="64" y="147">left side</text><text class="scan-cov-card-best" x="64" y="161">7.1°</text></g><g class="scan-cov-card" data-card="right" text-anchor="start"><text class="scan-cov-card-name" x="296" y="147">right side</text><text class="scan-cov-card-best" x="296" y="161">28.9°</text></g><circle class="scan-cov-dot is-soft" cx="165.4" cy="181.4" r="2.6"><title>22.5 s into the clip, 13.3° from vertical, too soft to count</title></circle><circle class="scan-cov-dot" cx="203.3" cy="168.7" r="2.6"><title>23 s into the clip, 11.5° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="208.3" cy="166.9" r="2.6"><title>23.5 s into the clip, 12.7° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="205.4" cy="154.0" r="2.6"><title>24 s into the clip, 9.9° from vertical, sharp</title></circle><circle class="scan-cov-dot is-soft" cx="228.1" cy="156.9" r="2.6"><title>26 s into the clip, 18.7° from vertical, too soft to count</title></circle><circle class="scan-cov-dot" cx="244.6" cy="159.3" r="2.6"><title>26.5 s into the clip, 25.1° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="250.7" cy="160.6" r="2.6"><title>27 s into the clip, 27.5° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="247.9" cy="149.9" r="2.6"><title>28 s into the clip, 26.1° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="232.0" cy="144.7" r="2.6"><title>28.5 s into the clip, 20.1° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="218.2" cy="142.0" r="2.6"><title>29 s into the clip, 15° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="208.9" cy="138.2" r="2.6"><title>29.5 s into the clip, 12° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="203.6" cy="138.5" r="2.6"><title>30 s into the clip, 10.1° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="198.2" cy="143.1" r="2.6"><title>30.5 s into the clip, 7.5° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="223.4" cy="156.9" r="2.6"><title>33.5 s into the clip, 16.9° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="208.4" cy="153.2" r="2.6"><title>34 s into the clip, 11° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="197.9" cy="150.7" r="2.6"><title>34.5 s into the clip, 6.9° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="164.5" cy="145.6" r="2.6"><title>35.5 s into the clip, 6.2° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="170.2" cy="143.7" r="2.6"><title>36 s into the clip, 4.5° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="176.3" cy="139.2" r="2.6"><title>36.5 s into the clip, 4.4° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="183.6" cy="139.1" r="2.6"><title>37 s into the clip, 4.4° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="189.2" cy="139.4" r="2.6"><title>38 s into the clip, 5.4° from vertical, sharp</title></circle><circle class="scan-cov-dot" cx="168.9" cy="147.1" r="2.6"><title>39.5 s into the clip, 4.4° from vertical, sharp</title></circle><circle class="scan-cov-dot is-best" cx="254.5" cy="160.0" r="3.6"><title>27.5 s into the clip, 28.9° from vertical, sharp</title></circle><circle class="scan-cov-dot is-best" cx="165.7" cy="134.1" r="3.6"><title>38.5 s into the clip, 8.2° from vertical, sharp</title></circle><circle class="scan-cov-dot is-best" cx="162.5" cy="144.2" r="3.6"><title>39 s into the clip, 7.1° from vertical, sharp</title></circle></svg>
+                    <p class="scan-cov-note">Tilt Compass. One dot per frame: the camera’s direction from the board, and its tilt from vertical. Each side shows its best sharp view.</p>
+                  </div>
+                  <ul class="scan-cov-counts">
+                    <li data-s="clear"><i aria-hidden="true"></i><b class="num">0</b> half-rows clear</li>
+                    <li data-s="angle"><i aria-hidden="true"></i><b class="num">17</b> need another angle</li>
+                    <li data-s="unseen"><i aria-hidden="true"></i><b class="num">2</b> with an expected lead never seen</li>
+                  </ul>
+                </div>
+                <div class="scan-cov-pick">
+                  <div class="scan-cov-plan">
+                    <div class="scan-cov-sheet">
+                      <svg class="scan-cov-plan-svg" viewBox="0 0 288 660" aria-hidden="true" focusable="false"><defs><pattern id="scan-cov-holes" patternUnits="userSpaceOnUse" x="24" y="36" width="20" height="20"><circle cx="10" cy="10" r="1.5"/></pattern></defs><rect class="scan-cov-body" x="18" y="16" width="252" height="626" rx="10"/><rect class="scan-cov-edge" data-edge="top" x="18" y="4" width="252" height="4" rx="2"/><rect class="scan-cov-edge" data-edge="bottom" x="18" y="652" width="252" height="4" rx="2"/><rect class="scan-cov-edge" data-edge="left" x="6" y="16" width="4" height="626" rx="2"/><rect class="scan-cov-edge" data-edge="right" x="278" y="16" width="4" height="626" rx="2"/><rect class="scan-cov-holes" x="24" y="36" width="100" height="600" fill="url(#scan-cov-holes)"/><rect class="scan-cov-holes" x="164" y="36" width="100" height="600" fill="url(#scan-cov-holes)"/><text class="scan-cov-letter" x="34" y="31">a</text><text class="scan-cov-letter" x="54" y="31">b</text><text class="scan-cov-letter" x="74" y="31">c</text><text class="scan-cov-letter" x="94" y="31">d</text><text class="scan-cov-letter" x="114" y="31">e</text><text class="scan-cov-letter" x="174" y="31">f</text><text class="scan-cov-letter" x="194" y="31">g</text><text class="scan-cov-letter" x="214" y="31">h</text><text class="scan-cov-letter" x="234" y="31">i</text><text class="scan-cov-letter" x="254" y="31">j</text><text class="scan-cov-rown is-on" x="144" y="49">1</text><text class="scan-cov-rown is-on" x="144" y="69">2</text><text class="scan-cov-rown is-on" x="144" y="89">3</text><text class="scan-cov-rown is-on" x="144" y="109">4</text><text class="scan-cov-rown is-on" x="144" y="129">5</text><text class="scan-cov-rown" x="144" y="149">6</text><text class="scan-cov-rown is-on" x="144" y="169">7</text><text class="scan-cov-rown is-on" x="144" y="189">8</text><text class="scan-cov-rown is-on" x="144" y="209">9</text><text class="scan-cov-rown is-on" x="144" y="229">10</text><text class="scan-cov-rown is-on" x="144" y="249">11</text><text class="scan-cov-rown" x="144" y="269">12</text><text class="scan-cov-rown" x="144" y="289">13</text><text class="scan-cov-rown" x="144" y="309">14</text><text class="scan-cov-rown" x="144" y="329">15</text><text class="scan-cov-rown" x="144" y="349">16</text><text class="scan-cov-rown is-on" x="144" y="369">17</text><text class="scan-cov-rown is-on" x="144" y="389">18</text><text class="scan-cov-rown" x="144" y="409">19</text><text class="scan-cov-rown" x="144" y="429">20</text><text class="scan-cov-rown" x="144" y="449">21</text><text class="scan-cov-rown" x="144" y="469">22</text><text class="scan-cov-rown" x="144" y="489">23</text><text class="scan-cov-rown" x="144" y="509">24</text><text class="scan-cov-rown" x="144" y="529">25</text><text class="scan-cov-rown" x="144" y="549">26</text><text class="scan-cov-rown is-on" x="144" y="569">27</text><text class="scan-cov-rown" x="144" y="589">28</text><text class="scan-cov-rown is-on" x="144" y="609">29</text><text class="scan-cov-rown is-on" x="144" y="629">30</text><circle class="scan-cov-end" cx="34" cy="46" r="3.1"/><circle class="scan-cov-end is-unseen" cx="54" cy="46" r="3.1"/><circle class="scan-cov-end" cx="74" cy="46" r="3.1"/><circle class="scan-cov-end" cx="94" cy="46" r="3.1"/><circle class="scan-cov-end" cx="114" cy="46" r="3.1"/><circle class="scan-cov-end" cx="174" cy="46" r="3.1"/><circle class="scan-cov-end" cx="214" cy="46" r="3.1"/><circle class="scan-cov-end" cx="254" cy="46" r="3.1"/><circle class="scan-cov-end" cx="174" cy="66" r="3.1"/><circle class="scan-cov-end" cx="194" cy="66" r="3.1"/><circle class="scan-cov-end" cx="254" cy="66" r="3.1"/><circle class="scan-cov-end" cx="194" cy="86" r="3.1"/><circle class="scan-cov-end" cx="254" cy="86" r="3.1"/><circle class="scan-cov-end" cx="34" cy="106" r="3.1"/><circle class="scan-cov-end" cx="54" cy="106" r="3.1"/><circle class="scan-cov-end" cx="114" cy="106" r="3.1"/><circle class="scan-cov-end" cx="94" cy="126" r="3.1"/><circle class="scan-cov-end" cx="114" cy="126" r="3.1"/><circle class="scan-cov-end" cx="114" cy="166" r="3.1"/><circle class="scan-cov-end" cx="174" cy="166" r="3.1"/><circle class="scan-cov-end" cx="214" cy="166" r="3.1"/><circle class="scan-cov-end" cx="254" cy="166" r="3.1"/><circle class="scan-cov-end" cx="174" cy="186" r="3.1"/><circle class="scan-cov-end" cx="214" cy="186" r="3.1"/><circle class="scan-cov-end" cx="254" cy="186" r="3.1"/><circle class="scan-cov-end" cx="234" cy="206" r="3.1"/><circle class="scan-cov-end" cx="254" cy="206" r="3.1"/><circle class="scan-cov-end" cx="34" cy="226" r="3.1"/><circle class="scan-cov-end" cx="94" cy="226" r="3.1"/><circle class="scan-cov-end" cx="114" cy="226" r="3.1"/><circle class="scan-cov-end" cx="234" cy="226" r="3.1"/><circle class="scan-cov-end" cx="34" cy="246" r="3.1"/><circle class="scan-cov-end" cx="174" cy="366" r="3.1"/><circle class="scan-cov-end is-unseen" cx="194" cy="366" r="3.1"/><circle class="scan-cov-end" cx="214" cy="366" r="3.1"/><circle class="scan-cov-end" cx="234" cy="366" r="3.1"/><circle class="scan-cov-end is-unseen" cx="254" cy="366" r="3.1"/><circle class="scan-cov-end" cx="174" cy="386" r="3.1"/><circle class="scan-cov-end" cx="214" cy="386" r="3.1"/><circle class="scan-cov-end" cx="254" cy="386" r="3.1"/><circle class="scan-cov-end" cx="114" cy="566" r="3.1"/><circle class="scan-cov-end" cx="174" cy="606" r="3.1"/><circle class="scan-cov-end" cx="34" cy="626" r="3.1"/><circle class="scan-cov-end" cx="254" cy="626" r="3.1"/></svg>
+                      <div class="scan-cov-rows" role="radiogroup" aria-label="Half-rows of board M4 that hold a wire end or a part lead">
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="unseen" data-side="left" data-name="Row 1 · a-e" data-word="expected, unseen" data-why="No wire end or lead for this connection was detected in this half-row." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 1, a to e: expected, unseen" style="left:8.681%;top:5.758%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 1 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the upper TO-220 tab. Every view of this row was within 28° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 1, f to j: needs another angle" style="left:57.292%;top:5.758%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 2 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the upper TO-220 tab. Every view of this row was within 27° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 2, f to j: needs another angle" style="left:57.292%;top:8.788%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 3 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the upper TO-220 tab. Every view of this row was within 27° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 3, f to j: needs another angle" style="left:57.292%;top:11.818%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="right" data-name="Row 4 · a-e" data-word="needs another angle" data-why="The entry may be hidden by the nearby TO-92 body." data-do="Film a 3-second low pass from the right long side at about 10 cm. Keep this row in focus." aria-label="Row 4, a to e: needs another angle" style="left:8.681%;top:14.848%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="right" data-name="Row 5 · a-e" data-word="needs another angle" data-why="The entry may be hidden by the nearby TO-92 body." data-do="Film a 3-second low pass from the right long side at about 10 cm. Keep this row in focus." aria-label="Row 5, a to e: needs another angle" style="left:8.681%;top:17.879%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="right" data-name="Row 7 · a-e" data-word="needs another angle" data-why="Every view of this row was within 30° of vertical." data-do="Film a 3-second low pass from the right long side at about 10 cm. Keep this row in focus." aria-label="Row 7, a to e: needs another angle" style="left:8.681%;top:23.939%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 7 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the lower TO-220 tab. Every view of this row was within 26° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 7, f to j: needs another angle" style="left:57.292%;top:23.939%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="true" tabindex="0" data-s="angle" data-side="left" data-name="Row 8 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the lower TO-220 tab. Every view of this row was within 26° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 8, f to j: needs another angle" style="left:57.292%;top:26.970%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 9 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the lower TO-220 tab. Every view of this row was within 26° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 9, f to j: needs another angle" style="left:57.292%;top:30.000%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 10 · a-e" data-word="needs another angle" data-why="Every view of this row was within 30° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 10, a to e: needs another angle" style="left:8.681%;top:33.030%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 10 · f-j" data-word="needs another angle" data-why="The entry may be hidden by the lower TO-220 tab. Every view of this row was within 26° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 10, f to j: needs another angle" style="left:57.292%;top:33.030%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="bottom" data-name="Row 11 · a-e" data-word="needs another angle" data-why="The tip lacks two sharp, unobstructed views at least 10° apart." data-do="Film a 3-second low pass from the bottom short end at about 10 cm. Keep this row in focus." aria-label="Row 11, a to e: needs another angle" style="left:8.681%;top:36.061%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="unseen" data-side="right" data-name="Row 17 · f-j" data-word="expected, unseen" data-why="No wire end or lead for this connection was detected in this half-row. Every view of this row was within 25° of vertical." data-do="Film a 3-second low pass from the right long side at about 10 cm. Keep this row in focus." aria-label="Row 17, f to j: expected, unseen" style="left:57.292%;top:54.242%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="top" data-name="Row 18 · f-j" data-word="needs another angle" data-why="Every view of this row was within 25° of vertical." data-do="Film a 3-second low pass from the top short end at about 10 cm. Keep this row in focus." aria-label="Row 18, f to j: needs another angle" style="left:57.292%;top:57.273%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 27 · a-e" data-word="needs another angle" data-why="Every view of this row was within 29° of vertical." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 27, a to e: needs another angle" style="left:8.681%;top:84.545%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="top" data-name="Row 29 · f-j" data-word="needs another angle" data-why="Every view of this row was within 27° of vertical." data-do="Film a 3-second low pass from the top short end at about 10 cm. Keep this row in focus." aria-label="Row 29, f to j: needs another angle" style="left:57.292%;top:90.606%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="left" data-name="Row 30 · a-e" data-word="needs another angle" data-why="The tip lacks two sharp, unobstructed views at least 10° apart." data-do="Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus." aria-label="Row 30, a to e: needs another angle" style="left:8.681%;top:93.636%;width:34.028%;height:2.424%"></button>
+                        <button class="scan-cov-row" type="button" role="radio" aria-checked="false" tabindex="-1" data-s="angle" data-side="right" data-name="Row 30 · f-j" data-word="needs another angle" data-why="Every view of this row was within 25° of vertical." data-do="Film a 3-second low pass from the right long side at about 10 cm. Keep this row in focus." aria-label="Row 30, f to j: needs another angle" style="left:57.292%;top:93.636%;width:34.028%;height:2.424%"></button>
+                      </div>
+                    </div>
+                    <p class="scan-cov-hint">Point at or tap a marked row.</p>
+                  </div>
+                  <div class="scan-cov-read">
+                    <div class="scan-cov-read-now" aria-live="polite" aria-atomic="true">
+                      <p class="scan-cov-read-head"><b data-cov="name">Row 8 · f-j</b><span class="scan-badge" data-cov="word" data-v="angle">needs another angle</span></p>
+                      <p class="scan-cov-read-why" data-cov="why">The entry may be hidden by the lower TO-220 tab. Every view of this row was within 26° of vertical.</p>
+                      <p class="scan-cov-read-do" data-cov="do">Film a 3-second low pass from the left long side at about 10 cm. Keep this row in focus.</p>
+                    </div>
+                    <div class="scan-cov-read-size" aria-hidden="true">
+                      <p class="scan-cov-read-head"><b>Row 17 · f-j</b><span class="scan-badge" data-v="angle">needs another angle</span></p>
+                      <p class="scan-cov-read-why">No wire end or lead for this connection was detected in this half-row. Every view of this row was within 25° of vertical.</p>
+                      <p class="scan-cov-read-do">Film a 3-second low pass from the bottom short end at about 10 cm. Keep this row in focus.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption>Drawn from the Video Coverage Assistant’s own report on board M4, the output stage of my op-amp lab build, as run on November 20, 2026. Each dot on the compass is one registered frame, placed by the camera’s direction from the board and by its tilt from vertical. The sentences under a row’s name are the tool’s own. <button class="scan-cov-raw" type="button" data-zoom="../assets/scanner-coverage-m4-20261120.webp" data-alt="The Video Coverage Assistant’s own screen with row 8f-j of board M4 selected: the board map, the Tilt Compass asking for a pass from all four sides, and the note that every view of this row was within 26° of vertical." data-caption="The Video Coverage Assistant’s own screen on board M4, with row 8f-j open, captured on November 20, 2026.">See the tool’s own screen</button></figcaption>
+          </figure>
+        </div>
+
+        <div class="scan-stage">
+          <div class="scan-specs" data-reveal>
+            <article class="scan-spec">
+              <p class="scan-spec-n num">03</p>
+              <h3>Read each wire end blind</h3>
+              <p>An OpenCV tracer proposes each wire’s ends and code cuts close-ups of each one. A vision model reads all 82 shuffled, with no answer key, and may give only one of three verdicts.</p>
+              <ul class="scan-verdicts" aria-label="The reader’s verdicts on the 82 close-ups">
+                <li><span class="scan-badge" data-v="clear">bare_lead_in_hole</span><b class="num">17</b></li>
+                <li><span class="scan-badge" data-v="clear">insulation_flush_at_hole</span><b class="num">3</b></li>
+                <li><span class="scan-badge" data-v="none">unclear</span><b class="num">62</b></li>
+              </ul>
+            </article>
+          </div>
+          <figure class="scan-proofs" data-reveal>
+            <div class="scan-proof-row" data-swipe-label="Three of the reader’s close-ups. Scroll sideways for more." data-swipe-role="region">
+              <article class="scan-proof">
+                <img src="../assets/scanner-crop-bare-a30-20261117.webp" alt="Close-up of a breadboard corner with row and column axes drawn around it. A yellow wire with a marker dot ends in a bare lead that curves down into the hole at row 30, column a, beside the printed row numbers and the letters a, b, c, d." width="530" height="516" loading="lazy" decoding="async" />
+                <div class="scan-proof-body">
+                  <p class="scan-proof-verdict"><span class="scan-badge" data-v="clear">bare_lead_in_hole</span><span class="scan-badge scan-badge--hole">a30</span></p>
+                  <p class="scan-proof-say">“Bare lead curves into hole.”</p>
+                  <p class="scan-proof-out" data-out="placed"><b>Placed</b>In the right row.</p>
+                </div>
+              </article>
+              <article class="scan-proof">
+                <img src="../assets/scanner-crop-flush-g3-20261117.webp" alt="Close-up of rows 1 to 8 with row and column axes drawn around it. Among orange and red wires, a purple wire’s insulated end sits at the hole in row 3, column g, with no bare metal showing." width="607" height="593" loading="lazy" decoding="async" />
+                <div class="scan-proof-body">
+                  <p class="scan-proof-verdict"><span class="scan-badge" data-v="clear">insulation_flush_at_hole</span><span class="scan-badge scan-badge--hole">g3</span></p>
+                  <p class="scan-proof-say">“Insulation end seats at hole.”</p>
+                  <p class="scan-proof-out" data-out="pending"><b>Pending</b>Right row, but its two sightings are 5.4° apart and the rule asks for 10°.</p>
+                </div>
+              </article>
+              <article class="scan-proof">
+                <img src="../assets/scanner-crop-trick-20261117.webp" alt="Close-up of rows 18 to 24 with row and column axes drawn around it. A marker dot sits on a yellow wire that runs through the picture and out of it without ending." width="530" height="516" loading="lazy" decoding="async" />
+                <div class="scan-proof-body">
+                  <p class="scan-proof-verdict"><span class="scan-badge" data-v="none">unclear</span></p>
+                  <p class="scan-proof-say">“Wire continues beyond frame.”</p>
+                  <p class="scan-proof-out" data-out="control"><b>Control</b>A trick close-up: the dot marks a wire that doesn’t end in this picture.</p>
+                </div>
+              </article>
+            </div>
+            <figcaption>Three of the 82 close-ups as the reader got them, with the row and column axes the registration draws on each one. The badge is the reader’s verdict and the line under it is its note, both as it wrote them while reading each close-up.</figcaption>
+          </figure>
+        </div>
+
+        <div class="scan-stage">
+          <div class="scan-specs" data-reveal>
+            <article class="scan-spec">
+              <p class="scan-spec-n num">04</p>
+              <h3>Score against a rule set beforehand</h3>
+              <p>The acceptance rule was recorded before the read: a bare lead counts on one sighting. Flush insulation counts only when two frames at least 10° apart agree on the row.</p>
+            </article>
+          </div>
+          <div class="scan-score" data-reveal>
+            <p class="scan-score-say">When the reader can’t tell, it says so. <span class="num">62</span> of the <span class="num">82</span> close-ups came back unclear, and no wire end was placed in a wrong row.</p>
+            <p class="scan-mini">The <span class="num">23</span> wire ends of board M4, in the blind read of November 17, 2026</p>
+            <div class="scan-score-bar" aria-hidden="true"><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="bare"></i><i data-k="flush"></i><i data-k="flush"></i><i data-k="union"></i><i data-k="union"></i><i data-k="union"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <dl class="scan-score-key">
+              <div data-k="bare"><dt>placed in the right row on a bare lead</dt><dd><b class="num">9</b> of 23</dd></div>
+              <div data-k="flush"><dt>counting a single flush sighting too</dt><dd><b class="num">11</b> of 23</dd></div>
+              <div data-k="union"><dt>adding a second model’s November 15 read, single flush sightings still counted</dt><dd><b class="num">14</b> of 23</dd></div>
+              <div data-k="wrong"><dt>placed in a wrong row; all 4 trick close-ups came back unclear</dt><dd><b class="num">0</b> wrong</dd></div>
+            </dl>
+            <div class="scan-limits">
+              <h3 class="scan-sub">What the count rests on</h3>
+              <div class="scan-limits-cols">
+                <p>Under the two-view rule recorded before the read, the single read stays at 9 of 23 and the two reads together reach 11. The reference they are scored against is an earlier model reading of the same board, corrected by eye. Four ends the tracer missed were given to the reader from the reference: one of the 9 placements and two of the 11 are among them.</p>
+                <p>This is a count on one video of one board. As the compass shows, the clip has no sharp view past 28.9° from vertical, so the next test is a board the rules have not seen, filmed low.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="wrap case-foot" aria-label="More work">
+      <a href="room-of-days.html">Next room: Room of Days <span class="arr arr--fwd" aria-hidden="true">→</span></a>
+      <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
+    </nav>
+    <p class="wrap scan-contact">Contact: <a href="mailto:mika.be@rutgers.edu">mika.be@rutgers.edu</a> · <a href="../Mika-Be_Resume.pdf" target="_blank" rel="noopener">Résumé<span class="arr" aria-hidden="true">↗</span></a></p>
+  </main>
+
+  <footer class="wrap site-foot">
+    <span>© 2026 Mika Be</span>
+    <a href="../assets/licenses/OFL-EBGaramond.txt">Fonts under the SIL Open Font License</a>
+  </footer>
+
+  <dialog class="zoom" id="zoom" aria-label="Full-size image">
+    <img alt="" />
+    <div class="zoom-bar"><p class="zoom-cap"></p><form method="dialog"><button class="zoom-close">Close</button></form></div>
+  </dialog>
+</body>
+</html>

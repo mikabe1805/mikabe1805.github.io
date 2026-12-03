@@ -295,6 +295,8 @@
 
   Room.prototype.frame = function (now, dt) {
     if (!this.visible || document.hidden || MB.reduced()) return false;
+    /* tier.js: a browser that draws on the CPU shows the room flattened, so there is no depth for the pointer to move */
+    if (MB.lite) { this.target.x = 0; this.target.y = 0; }
     if (this.windowPointer) {
       var p = MB.pointer;
       if (p.active && MB.fine()) {
@@ -318,17 +320,18 @@
       if (force) this.planes.forEach(function (p) { p.el.style.transform = ""; p.last = ""; });
       return;
     }
-    var u = this.unit, cx = this.cam.x, cy = this.cam.y, sc = this.scroll, fit = this.fit, dpr = window.devicePixelRatio || 1;
+    var u = this.unit, cx = this.cam.x, cy = this.cam.y, sc = this.scroll, fit = this.fit, dpr = window.devicePixelRatio || 1, lite = !!MB.lite;
     for (var i = 0; i < this.planes.length; i++) {
       var p = this.planes[i];
       var x = -cx * p.kx * u, y = (-cy * p.ky - sc * p.ks) * u, t;
-      /* a fitted room's planes are sized 108% in CSS rather than scaled, and move in whole device pixels: a scaled or
-         half-pixel layer is resampled, which softened the paper's text and the breadboard's holes in Chromium */
-      if (fit) t = "translate3d(" + Math.round(x * dpr) / dpr + "px," + Math.round(y * dpr) / dpr + "px,0)";
-      else t = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(1.08)";
+      /* every plane is sized 108% in CSS rather than scaled (site.css). A fitted room's planes move in whole device
+         pixels: a half-pixel layer is resampled, which softened the paper's text and the breadboard's holes in
+         Chromium. So do all planes in the lite tier (tier.js), where a whole-pixel move is a plain copy on the CPU. */
+      if (fit || lite) t = "translate3d(" + Math.round(x * dpr) / dpr + "px," + Math.round(y * dpr) / dpr + "px,0)";
+      else t = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
       if (t !== p.last || force) { p.el.style.transform = t; p.last = t; }
     }
-    if (this.roomLight) {
+    if (this.roomLight && !lite) {
       this.roomLight.style.setProperty("--lx", (50 + this.light.x * 30).toFixed(1) + "%");
       this.roomLight.style.setProperty("--ly", (42 + this.light.y * 25).toFixed(1) + "%");
     }

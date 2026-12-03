@@ -264,6 +264,7 @@
   MB.loop.add(function () {
     if (!glassDirty) return false;
     glassDirty = false;
+    if (MB.lite) return false; /* tier.js: a rim that follows the pointer repaints its glass every frame, which a CPU-drawn page cannot afford */
     var p = MB.pointer, useP = p.active && MB.fine();
     var lx = useP ? p.x : MB.vw * (0.2 + 0.6 * tri(MB.scrollY / 2400));
     var ly = useP ? p.y : -MB.vh * 0.22;

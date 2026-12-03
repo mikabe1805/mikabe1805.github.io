@@ -126,6 +126,8 @@
       function capture(id) { try { canvas.setPointerCapture(id); } catch (err) { /* capture is optional */ } }
       canvas.addEventListener("pointerdown", function (e) {
         if (h.blocked()) return;
+        /* one pointer writes at a time (a palm landing mid-stroke must not take the stroke), and only the primary button */
+        if (active !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
         if (e.pointerType === "touch" && !surface.classList.contains("is-writing")) {
           pending = { id: e.pointerId, t: performance.now(), pt: norm(e), x: e.clientX, y: e.clientY };
           return;
@@ -153,6 +155,7 @@
       };
       canvas.addEventListener("pointerup", end);
       canvas.addEventListener("pointercancel", end);
+      canvas.addEventListener("lostpointercapture", end);
       document.addEventListener("pointerdown", function (e) { if (!surface.contains(e.target)) arm(false); }, true);
       if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { if (!es[0].isIntersecting) arm(false); }).observe(surface);
       if (matchMedia("(pointer: coarse)").matches) {

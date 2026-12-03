@@ -6,7 +6,7 @@ other hosts: fonts are self-hosted and every script is a plain file.
 The homepage is a hall with four doors. Each project is a room with its own light and material: Room of Days is
 the app's firelit room, Kuiper TTS sits on daylit paper, Room Notes on slate grid paper under a cool lamp, and the
 Knowsy Breadboard Lab on a breadboard bench at night. One glass material and one light system run through all of
-them. Each room has a working piece of the project in it, and each project has a case page that goes further. The
+them. Breadboard Scanner has its own homepage feature with two registered phone frames. Each room has a working piece of the project in it, and each project has a case page that goes further. The
 hall's door lights arrive once a visit, and the page ends back in the hall, at the four door sills.
 
 ## Preview
@@ -19,15 +19,15 @@ npx serve -l 8765 .
 
 Range support matters for the audio: without it Chromium treats every clip as unseekable. `python -m http.server`
 ignores Range, so there a seek plays the clip from the start; everything else works. The pages also open straight from the
-file system, because no script is a module and nothing is fetched; only `404.html`, which uses root-relative paths,
-needs a server.
+file system, because no script is a module and nothing a page needs is fetched; only `404.html`, which uses root-relative
+paths, needs a server.
 
 ## Structure
 
 | Path | What it is |
 |---|---|
 | `index.html` | the homepage: the hall, then one room per project, then About and Contact |
-| `projects/room-of-days.html`, `kuiper-tts.html`, `room-notes.html`, `knowsy.html` | the four case pages, each ending with the next room and a contact line |
+| `projects/room-of-days.html`, `kuiper-tts.html`, `room-notes.html`, `knowsy.html`, `breadboard-scanner.html` | the five case pages, each ending with the next room and a contact line |
 | `404.html` | the hall again, with the four doors, for any missing URL |
 | `assets/css/site.css` | tokens, the four worlds, type, glass and matte, controls, nav and every shared component |
 | `assets/css/home.css` | the homepage composition (also loaded by `404.html` for the hall) |
@@ -38,7 +38,7 @@ needs a server.
 | `assets/js/case-*.js` | one file per case page |
 | `assets/js/data.js`, `data-kuiper-tts.js` | inlined data: waveform peaks, word timings, the Kuiper phrase cuts, the content flags |
 | `assets/world/` | the room art, captures and App Store frames the homepage uses |
-| `assets/room-of-days/`, `assets/room-notes/` | assets only those case pages use; Knowsy's are the `assets/knowsy-*.webp` files |
+| `assets/room-of-days/`, `assets/room-notes/` | assets only those case pages use; Knowsy uses `assets/knowsy-*.webp`. Breadboard Scanner uses `assets/scanner-*.webp` and `assets/scanner-play/` |
 | `assets/social-preview.jpg`, `assets/social/` | link previews (1200 x 630) for the homepage and each case page |
 | `assets/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | the icon; the ICO (16, 32 and 48 px) and the 180 px touch icon are rendered from the SVG |
 | `audio/world/` | every clip the pages play: opt-in, never autoplayed, `preload="none"` until hover, focus or play |
@@ -89,20 +89,41 @@ are both honored, and the site works with storage blocked.
 
 ### Room Notes
 
-- **One page on three devices.** Renders of the code of TestFlight build 33, all from one page state, with sample
-  content and scripted pen input; each capture is cropped to what its caption names. One device leads at a readable
-  size (the iPad by default, the phone below 700 px) and the other two wait beside it. The tabs, or a click on a
-  device beside the lead, bring another forward, and only the lead opens full size. Below 700 px only the lead
-  shows; without JavaScript all three do. On the case page, pointing at the page on one device marks the same spot
-  on the other two, using page rectangles measured from the captures and carried through the crops.
-- **The pen-freeze pad.** A browser replay of a measured bug. On the homepage it shares one lit instrument with the
-  erase grid, behind two tabs. In Build 30 mode, a stroke that starts after a pause
-  of about two seconds (1.8 to 2.6 s) is held for 1,479 ms, the measured median, then inked; in Now mode it inks in
-  the same frame. Other pauses are marked as outside the measured case. It is not the app's code, and the timing
-  was measured in a desktop test of the app's real sync code against a simulated Firestore, not on an iPad. The
-  code measured as Now is in TestFlight build 33.
-- **The erase grid.** 2,000 dots, one per stroke of the test page, lit when a single erase re-records them: about
-  1,000 in Build 30, about 30 now. The case page adds the 40 hard process kills with no acknowledged save lost.
+- **The page you can write on (homepage, `rn-book.js`).** One page of the app's built-in half-adder notebook,
+  captured from the live web app on December 2, 2026 (build 40's code) and cropped to the page alone, sits in an
+  iPad frame with an ink layer over it. The pen case is the app's default one on night paper (three pencil inks,
+  the brush, the highlighter), then a whole-stroke eraser and undo; widths, opacity, the highlighter's alpha and
+  the eraser's 20 pixel radius are the app's own numbers, and a mouse or finger writes at pressure 0.5 as it does there. Not ported: the app's corner-keeping rule for samples, its stylus pressure rescale, and erasing the page's own wires (they are part of the captured picture here).
+  Resting the pen at the end of a rough line (600 ms) or loop (450 ms) straightens it: `rn-shape.js` is a port
+  of the line and ellipse outcomes of the app's `shape_recognition.dart`, with the Dart line numbers in its
+  comments; boxes, triangles, polygons and arrows are not ported and stay as drawn. A straightened shape also
+  settles on the paper's grid crossings within 7 page units, as the app's engineering-grid paper does, and is
+  drawn at the stroke's 75th-percentile pressure. The page's own exercise ("circle the carry path") is written
+  once as a red loop: arriving by scroll, the scroll itself writes it, like the pencil at the screen's edge, and
+  it straightens 450 ms after it closes; arriving in one jump (a hall door, a link), or on Replay the example,
+  it is written on a clock. The status line under the page becomes a live region only after the visitor's first
+  action. Images carry a half-size `srcset` entry, and a browser that draws on the CPU (`html.lite`) gets short
+  shadows on the three screens: both were measured against a raster hitch as the room scrolls in without a GPU.
+  The pencil at the screen's edge (`depth-scroll.css`) now writes its line in the lite tier too.
+- **One page, three screens.** Beside the iPad, a laptop capture (zoomed in on the gates) and a phone capture
+  (whole page) of the same page each carry their own ink layer, placed over the page's rectangle as measured in
+  the capture. Ink is stored in page units (900 x 1200), so a stroke lands on the same spot of all three. The
+  mirroring happens inside the browser page; the app itself syncs through Firestore, and the caption says so.
+- **What one page holds.** Four captures that open full size: pages 1 and 3 of the same notebook (live web app,
+  build 40's code) and the parts tray and RC graph (rendered from build 33's code).
+- **On the case page: one page on three devices.** Renders of the code of TestFlight build 33, all from one page
+  state, with sample content and scripted pen input; each capture is cropped to what its caption names. One
+  device leads at a readable size (the iPad by default, the phone below 700 px) and the other two wait beside it.
+  Pointing at the page on one device marks the same spot on the other two, using page rectangles measured from
+  the captures and carried through the crops.
+- **The pen-freeze pad (case page).** A browser replay of a measured bug: the bench at the top of the case page.
+  In Build 30 mode, a stroke that starts after a pause of about two seconds (1.8 to 2.6 s) is held for 1,479 ms,
+  the measured median, then inked; in Now mode it inks in the same frame. Other pauses are marked as outside the
+  measured case. It is not the app's code, and the timing was measured in a desktop test of the app's real sync
+  code against a simulated Firestore, not on an iPad. The code measured as Now is in TestFlight build 33. The
+  homepage names the result in one line and links to it.
+- **The erase grid (case page).** 2,000 dots, one per stroke of the test page, lit when a single erase re-records
+  them: about 1,000 in Build 30, about 30 now, beside the 40 hard process kills with no acknowledged save lost.
 - **The case page** also draws the save and sync loop as a diagram (one SQLite transaction, append-only operations,
   the echo, then the catalog merge, the step where Build 30's freeze sat), with a wide and a tall version so its
   labels stay readable. Its build 33 section shows three captures of what that build added (a typed equation's
@@ -121,6 +142,18 @@ are both honored, and the site works with storage blocked.
   alt text and full-size view follow it; the sketch sits under it as an inset. The case page also adds spotlights on
   the Lab 1 capture, the list of all eight probe states, and one dot per auto-checked step across the 8 guided labs,
   counted from the lab's guide data.
+
+### Breadboard Scanner
+
+- Mika built this independent computer vision project to read connections on a physical board from phone video. Its case page opens with a playable wire-reading round. Four numbered specs run down a left rail (register, check coverage, read blind, score), and each
+  one's evidence sits beside it. The Video Coverage Assistant's report on one board of his own lab build is drawn in
+  the page's colours as a Tilt Compass (one dot per registered frame, by camera direction and tilt) and a plan of
+  the board with every tracked half-row marked; choosing a row shows the tool's own sentence about it and lights the
+  side it says to film from. Three of the close-ups a vision model read blind are cards, each with the reader's
+  verdict as a badge and its note quoted as written, and the score is 23 lamps, one per wire end. The read's numbers
+  are in the scanner repository's own results files. The drawing's dots, bars, counts and sentences are the tool's
+  report, and the tool's own screen opens from the caption. It is an experiment, and the section says what it
+  cannot do yet. No scanner code runs on the page.
 
 ## Where the assets come from
 
@@ -142,6 +175,11 @@ repository (see `.gitignore`) because it names local paths.
   cropped.
 - **Knowsy.** Captures of the local build of the lab, loaded through share links, including one per state of the
   case page's probe.
+- **Breadboard Scanner.** The Tilt Compass and the coverage plan are inline SVG and markup generated from the
+  scanner's own coverage report for board M4 of Mika's own lab build (run on 2026-11-20) and from its frame
+  registry; nothing in them is typed by hand. The capture that opens from the caption is a screenshot of the
+  scanner's own local page on the same board, taken that day. The three close-ups are crops the scanner cut from
+  his own scan video for the blind read of 2026-11-17, with the registration’s row and column axes drawn on. No one else's board appears.
 - **Icons.** `favicon.ico` and `apple-touch-icon.png` are rendered from `assets/favicon.svg`.
 - **Fonts.** EB Garamond, Inter and JetBrains Mono for the site, and Instrument Serif and DM Sans for the older
   résumé page, all self-hosted under the SIL Open Font License (`assets/licenses/`).

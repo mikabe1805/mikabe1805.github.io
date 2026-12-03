@@ -29,11 +29,13 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <!-- font preloads over http only: from file:// a crossorigin preload is blocked (origin null) and the faces would not load -->
   <script>if (location.protocol !== "file:") ["EBGaramond-Variable", "Inter-Regular"].forEach(function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = ""; l.href = "../assets/fonts/" + f + ".woff2"; document.head.appendChild(l); });</script>
+  <script>(function () { try { var t = (/[?&]tier=(full|lite|still)/.exec(location.search) || [])[1] || sessionStorage.getItem("mb-tier"); if (t === "lite" || t === "still") { document.documentElement.classList.add("lite"); if (t === "still") document.documentElement.classList.add("still"); } } catch (e) {} })();</script>
   <link rel="stylesheet" href="../assets/css/site.css" />
   <link rel="stylesheet" href="../assets/css/case-kuiper-tts.css" />
   <noscript><link rel="stylesheet" href="../assets/css/noscript.css" /></noscript>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/core.js" defer></script>
+  <script src="../assets/js/tier.js" defer></script>
   <script src="../assets/js/data-kuiper-tts.js" defer></script>
   <script src="../assets/js/listen.js" defer></script>
   <script src="../assets/js/case-kuiper-tts.js" defer></script>

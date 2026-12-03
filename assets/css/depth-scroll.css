@@ -1,0 +1,215 @@
+/* Mika Be portfolio: scroll depth.
+   Scrolling is the camera. Things that are nearer move further than things that are far, by small amounts, for
+   exactly as long as you scroll, and they stop when you stop. Nothing here is a timed reveal: every position is a
+   function of where the page is, so it plays backward when you scroll back.
+
+   It uses the art's own layers where they exist (the Room of Days room is four painted planes) and the page's
+   own objects elsewhere (the paper and its seal, the phone frames). Each layer animates the
+   `translate` property on a view or scroll timeline, so the browser's compositor moves it in step with the scroll
+   and no script runs per frame. depth-room.js keeps the `transform` property for the pointer, so the two add up.
+
+   The lite tier (tier.js: a browser that draws on the CPU) keeps every small piece: the paper's pages, the objects
+   on the page and the room frames further down (Room Notes' pencil rests at the end of its finished line there: uncovering the ink is a repaint). It drops the two that move full-screen layers: the room's planes,
+   which it shows flattened, and the doors. Everything is off under reduced motion and in an engine without
+   scroll-driven animations, where each piece simply rests where it is drawn (the frames still stay at the screen's
+   edges there, because that part is `position: sticky`, not an animation). */
+
+/* one motion language: the earlier one-shot hinges, spine tabs and dog-ears step aside for it (their hooks are out
+   of index.html; the hinge also flattened the paper's own 8 degree lean, which is back) */
+.exp-card { border-top-right-radius: var(--r-matte); }
+.exp-card::after { content: none; }
+
+/* ---------------------------------------------------------------- KUIPER: the rest of the paper
+   Pages two and three of the same PDF lie under page one. At rest they are fanned out toward the sheet's edge;
+   scrolling into the room is what fans them (below), so the stack opens under your hand. */
+.paper-under { display: none; }
+@media (min-width: 901px) { /* the hero is one column at 900 px and under (home.css), where page one stands alone */
+  .kuiper-top > .kuiper-copy { grid-column: 1; grid-row: 1; }
+  .kuiper-top > .paper, .kuiper-top > .paper-under { grid-column: 2; grid-row: 1; }
+  .paper-under { display: block; position: relative; z-index: 0; justify-self: center; width: min(330px, 76%); aspect-ratio: 560 / 725; pointer-events: none; rotate: 8deg; }
+}
+.leaf { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 3px; transform-origin: 22% 96%; box-shadow: 0 1px 2px rgb(60 40 20 / .16), 0 16px 30px -16px rgb(60 40 20 / .42); }
+.leaf--2 { rotate: 7deg; translate: 15% 3%; }
+.leaf--3 { rotate: 14deg; translate: 31% 8%; filter: brightness(.975); }
+@keyframes leaf-fan-2 { from { rotate: 1.5deg; translate: 2% 0%; } to { rotate: 7deg; translate: 15% 3%; } }
+@keyframes leaf-fan-3 { from { rotate: 3deg; translate: 4% 1%; } to { rotate: 14deg; translate: 31% 8%; } }
+
+/* ---------------------------------------------------------------- THE SCANNER'S DECK
+   Frames 12, 21 and 24 of the 25 lie under the second one, the same patch of the board from three more camera
+   positions, and deal out as the pair comes up the screen. (.scanner-film styles every span as a frame tag, hence
+   the resets.) */
+.film-deck { display: none; }
+@media (min-width: 901px) {
+  .scanner-film { position: relative; isolation: isolate; }
+  .scanner-film .film-deck, .scanner-film .film-card { left: auto; bottom: auto; padding: 0; background: none; font: inherit; color: inherit; }
+  .scanner-film .film-deck { display: block; position: absolute; z-index: -1; top: 0; right: 0; width: calc(50% - 3px); aspect-ratio: 4 / 5; pointer-events: none; }
+  .scanner-film .film-card { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; box-shadow: 0 16px 26px -14px rgb(0 0 0 / .75); }
+  .scanner-film .film-card img { height: 100%; aspect-ratio: auto; }
+  .scanner-film .film-card::after { content: ""; position: absolute; inset: 0; background: rgb(22 19 17 / var(--dim, .3)); }
+  .scanner-film .film-card--1 { --dim: .26; translate: 8% -2.4%; }
+  .scanner-film .film-card--2 { --dim: .44; translate: 16% -4.8%; }
+  .scanner-film .film-card--3 { --dim: .58; translate: 24% -7.2%; }
+}
+
+/* ---------------------------------------------------------------- ROOM FRAMES: you are inside the room
+   Each project room has a frame: pieces of that room's own world standing at the left and right edges of the
+   SCREEN, in front of the page, for as long as the room is on screen. Room of Days has its houseplants (painted in
+   the room's hand, lit by its fire); the Scanner has jumper wires in the video's colours and a corner of the board itself; Kuiper is cut paper, three
+   sheets a side, the middle one cut as a waveform; Room Notes has whole pages from the notebook and a pencil that writes a line of ink down the edge; Knowsy
+   has a strand of LEDs, a resistor on its leads and the corner of a second board.
+
+   How it stays: .frame covers its room and .frame-pin is `position: sticky`, one screen tall. So the frame comes
+   up with the room's top edge, holds still at the screen's edges while the room scrolls through it, and leaves
+   with the room's bottom edge as the next room's frame comes up underneath. No script, and it works without
+   scroll-driven animations. The Scanner's room is shorter than a screen, so its frame is simply the room's height.
+
+   How far a piece comes in: never over the text. --m is the page margin (the same sum as .wrap's), a piece's inner
+   tip stops --air short of it, and the rest of the piece is past the screen's edge. On a 1920 px screen most of a
+   piece shows; on a 1440 px laptop its tips do. Pieces are also drawn smaller on smaller screens (--fs). Under
+   901 px there is no margin and no frame. */
+.frame { display: none; }
+@media (min-width: 901px) {
+  .room > .frame { display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none; user-select: none; -webkit-user-select: none;
+    --fs: .64; --air: 10px; --m: max(var(--gutter), (100% - var(--max)) / 2); }
+  @media (min-width: 1280px) { .room > .frame { --fs: .74; } }
+  @media (min-width: 1500px) { .room > .frame { --fs: .88; } }
+  @media (min-width: 1720px) { .room > .frame { --fs: 1; } }
+  .frame-pin { position: sticky; top: 0; height: min(100vh, 100%); overflow: clip; }
+  /* a piece: --ph its height on a 1920 px screen, --ar its width over its height, --cap the most of the screen's
+     height it may take, so a short window never stacks the top piece on the bottom one */
+  .fp { position: absolute; display: block; max-width: none; --h: min(var(--ph) * var(--fs), var(--cap, 60vh)); --w: calc(var(--h) * var(--ar)); height: var(--h); width: var(--w);
+    --in: min(var(--w), var(--m) - var(--air)); top: var(--top, 0px); }
+  .fp--l { left: calc(var(--in) - var(--w)); transform-origin: 0 var(--oy, 0%); }
+  .fp--r { right: calc(var(--in) - var(--w)); transform-origin: 100% var(--oy, 0%); }
+  .fp--b { top: auto; bottom: var(--bottom, 0px); --oy: 100%; }
+  /* .fp--near: the same things close to the lens, drawn larger, out of focus and in shadow, in a lower corner.
+     They travel furthest (--d), which is most of what makes the frame read as layers and not as a border. */
+
+  /* Room of Days */
+  .rod-vine-l   { --ph: 810px; --ar: .3648; --cap: 86vh; --d: 30px; --sw: .5deg; }
+  .rod-sword-l  { --ph: 300px; --ar: .4967; --cap: 32vh; --d: 46px; }
+  .rod-vine-r   { --ph: 380px; --ar: .6056; --cap: 40vh; --d: 26px; --sw: -.6deg; }
+  .rod-plants-r { --ph: 620px; --ar: .6002; --cap: 66vh; --d: 52px; }
+  .rod-near-l   { --ph: 600px; --ar: .6092; --cap: 60vh; --d: 96px; --bottom: -9vh; }
+  /* the Scanner (its frame is the room's own height, so sizes are a share of that) */
+  .scan-l { --ph: 560px; --ar: .6071; --cap: 86%; --top: 5%; --d: 34px; --sw: 1.2deg; }
+  .scan-r { --ph: 520px; --ar: .6346; --cap: 80%; --top: 14%; --d: 22px; --sw: -1deg; }
+  .scan-board  { --ph: 330px; --ar: 1.1515; --cap: 52%; --d: 56px; } /* stands on the room's lower edge and runs off it */
+  .scan-near-r { --ph: 300px; --ar: 1.0667; --cap: 46%; --d: 48px; --bottom: 6%; }
+  /* Room Notes: a desk at night under one lamp. Whole pages of the notebook, lit from the upper left; down the
+     right edge one line of ink that a pencil writes while the room scrolls through (ballpoint, then fountain,
+     then brush: the app's three pens); and the desk mat's printed scale at both edges of the screen. */
+  .rn-l     { --ph: 500px; --ar: .6; --cap: 54vh; --top: 11vh; --d: 26px; --sw: .4deg; }
+  .rn-r     { --ph: 420px; --ar: .7857; --cap: 38vh; --d: 40px; --bottom: 1vh; }
+  .rn-near  { --ph: 300px; --ar: 1.2667; --cap: 32vh; --d: 84px; --bottom: -3vh; }
+  .rn-write { --ph: 600px; --ar: .4167; --cap: 56vh; --top: 9vh; --d: 16px; }
+  .rn-write > .rn-ink { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .rn-sled { position: absolute; inset: 0; }
+  .rn-pencil { position: absolute; height: auto; max-width: none; }
+  .frame--rn .frame-pin::before, .frame--rn .frame-pin::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22px; opacity: .5;
+    background: repeating-linear-gradient(rgb(214 226 246 / .5) 0 1px, transparent 1px 100px) 0 0 / 22px 100% no-repeat,
+                repeating-linear-gradient(rgb(214 226 246 / .42) 0 1px, transparent 1px 50px) 0 0 / 14px 100% no-repeat,
+                repeating-linear-gradient(rgb(214 226 246 / .34) 0 1px, transparent 1px 10px) 0 0 / 7px 100% no-repeat; }
+  .frame--rn .frame-pin::before { left: 0; }
+  .frame--rn .frame-pin::after { right: 0; scale: -1 1; }
+  /* Knowsy */
+  .kn-tl { --ph: 470px; --ar: .8298; --cap: 52vh; --top: 9vh; --d: 30px; --sw: .8deg; }
+  .kn-r  { --ph: 330px; --ar: .7895; --cap: 36vh; --top: 13vh; --d: 22px; --sw: -.8deg; }
+  .kn-br { --ph: 400px; --ar: 1.075; --cap: 42vh; --d: 46px; }
+  .kn-near { --ph: 380px; --ar: 1.1053; --cap: 40vh; --d: 84px; --bottom: -3vh; }
+  @media (max-height: 700px) { .kn-r { display: none; } }
+
+  /* Kuiper: the sheets run the whole height of the screen and a little past, and narrow with the margin instead
+     of sliding out, so all three still show on a small screen. Each is as wide as its share of the margin. */
+  .kuiper > .frame { --air: 6px; border-radius: var(--sheet-r) var(--sheet-r) 0 0; overflow: clip; }
+  .fp--strip { top: -170px; height: 1700px; width: min(var(--pw), (var(--m) - var(--air)) * var(--share)); --r0: 0deg; } /* no swing: a sheet this tall would sweep over the text */
+  .fp--strip.fp--l { left: 0; }
+  .fp--strip.fp--r { right: 0; }
+  .ku-l1, .ku-r1 { --pw: 120px; --share: .48; --d: 64px; }
+  .ku-l2, .ku-r2 { --pw: 210px; --share: .84; --d: 38px; }
+  .ku-l3, .ku-r3 { --pw: 300px; --share: 1.2; --d: 16px; }
+}
+@media print { .room > .frame { display: none; } }
+/* generated by rn_desk.js: do not edit by hand */
+@keyframes rn-ink-draw { from { clip-path: inset(0 0 97.33% 0); } to { clip-path: inset(0 0 1.33% 0); } }
+.rn-sled { translate: 70.89% 97.33%; }
+.rn-pencil { left: -6.4%; top: -43.67%; width: 132%; }
+@keyframes rn-write { 0% { translate: 66.48% 2.67%; } 4.17% { translate: 68.53% 6.61%; } 8.33% { translate: 59.69% 10.56%; } 12.5% { translate: 72.31% 14.5%; } 16.67% { translate: 69.89% 18.44%; } 20.83% { translate: 70.55% 22.39%; } 25% { translate: 71.61% 26.33%; } 29.17% { translate: 70.6% 30.28%; } 33.33% { translate: 66.21% 34.22%; } 37.5% { translate: 58.3% 38.17%; } 41.67% { translate: 48.14% 42.11%; } 45.83% { translate: 37.99% 46.06%; } 50% { translate: 30.19% 50%; } 54.17% { translate: 26.2% 53.94%; } 58.33% { translate: 26.06% 57.89%; } 62.5% { translate: 28.54% 61.83%; } 66.67% { translate: 31.81% 65.78%; } 70.83% { translate: 34.4% 69.72%; } 75% { translate: 35.92% 73.67%; } 79.17% { translate: 37.19% 77.61%; } 83.33% { translate: 39.69% 81.56%; } 87.5% { translate: 44.7% 85.5%; } 91.67% { translate: 52.49% 89.44%; } 95.83% { translate: 61.92% 93.39%; } 100% { translate: 70.89% 97.33%; } }
+/* coming in from the side it stands on, by its own width, with a small swing about the corner it grows from */
+@keyframes fp-in-l { from { translate: -104% 0; rotate: var(--r0, -5deg); } to { translate: 0 0; rotate: 0deg; } }
+@keyframes fp-in-r { from { translate: 104% 0; rotate: var(--r0, 5deg); } to { translate: 0 0; rotate: 0deg; } }
+/* nearer than the page: while the room scrolls through the frame, each piece rises a little (--d, more for the
+   nearer ones) and hanging things swing a little (--sw) */
+@keyframes fp-drift { from { transform: translateY(var(--d, 24px)) rotate(calc(var(--sw, 0deg) * -1)); } to { transform: translateY(calc(var(--d, 24px) * -1)) rotate(var(--sw, 0deg)); } }
+@keyframes film-deal-1 { from { translate: 1.5% -.4%; } to { translate: 8% -2.4%; } }
+@keyframes film-deal-2 { from { translate: 3% -.8%; } to { translate: 16% -4.8%; } }
+@keyframes film-deal-3 { from { translate: 4.5% -1.2%; } to { translate: 24% -7.2%; } }
+
+@keyframes depth-pass { from { translate: var(--dx0, 0px) var(--dy, 0px); } to { translate: var(--dx1, 0px) calc(var(--dy, 0px) * -1); } }
+@keyframes depth-leave { from { translate: 0 0; } to { translate: 0 calc(var(--dy, 0px) * -1); } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* ---------------------------------------------------------------- ROOM OF DAYS: walk into the room
+       One pass of the stage through the screen, from its top edge at the bottom of the screen to its bottom edge
+       at the top. Halfway, the room is at rest exactly where depth-room.js frames it. Coming in, the camera is a
+       little left and high, so the armchair and the plant arrive from the lower left edge ahead of the desk, the
+       desk ahead of the shelves, and the back wall barely moves. Travel is in hundredths of the room's width, in
+       the same ratio as the app's own planes (3.0 : 7.2 : 14.0 : 24.0). */
+    html:not(.lite) #rod-stage { view-timeline: --rod-pass block; }
+    html:not(.lite) #rod-stage .plane {
+      --dx0: calc(var(--tx) * -1); --dx1: var(--tx); --dy: var(--ty);
+      animation: depth-pass linear both; animation-timeline: --rod-pass; animation-range: cover 0% cover 100%;
+    }
+    #rod-stage .plane[data-k^="3.0"]  { --tx: .7cqw;  --ty: .5cqw; }  /* the back wall, and the fire in its hearth */
+    #rod-stage .plane[data-k^="7.2"]  { --tx: 1.7cqw; --ty: 1.2cqw; } /* shelves and the tapestry */
+    #rod-stage .plane[data-k^="14.0"] { --tx: 3.3cqw; --ty: 2.3cqw; } /* lamp, desk, chair */
+    #rod-stage .plane[data-k^="24.0"] { --tx: 5.6cqw; --ty: 3.9cqw; } /* armchair and plant */
+
+    /* ---------------------------------------------------------------- THE HALL: four openings you walk past
+       Leaving the hall, each doorway's room slides behind its frame the way a real room does behind a real
+       opening. One screen of scroll is the whole move. */
+    html:not(.lite) .door-depth .plane { animation: depth-leave linear both; animation-timeline: scroll(root block); animation-range: 0px 100vh; }
+    .door-depth .plane[data-k^="3.0"]  { --dy: .9cqw; }
+    .door-depth .plane[data-k^="7.2"]  { --dy: 2cqw; }
+    .door-depth .plane[data-k^="14.0"] { --dy: 3.6cqw; }
+    .door-depth .plane[data-k^="24.0"] { --dy: 6cqw; }
+
+    /* ---------------------------------------------------------------- KUIPER: the stack fans as it comes up the screen */
+    .leaf { animation: linear both; animation-timeline: view(block); animation-range: entry 35% cover 52%; }
+    .leaf--2 { animation-name: leaf-fan-2; }
+    .leaf--3 { animation-name: leaf-fan-3; }
+
+    /* ---------------------------------------------------------------- ROOM FRAMES
+       --frame is one pass of the room through the screen. A piece comes in from its side while the room's top edge
+       climbs the screen and settles just after the frame locks (so the lock is never a dead stop); pieces at the
+       bottom of the frame only come into sight late, so they come in late. The drift runs the whole pass. */
+    .room > .frame { view-timeline: --frame block; }
+    .fp { animation: fp-in-l linear both, fp-drift linear both; animation-timeline: --frame, --frame; animation-range: entry 22% entry calc(100% + 170px), cover 0% cover 100%; }
+    .fp--r { animation-name: fp-in-r, fp-drift; }
+    .fp--b { animation-range: entry 72% entry calc(100% + 280px), cover 0% cover 100%; }
+    .frame--scan .fp { animation-range: entry 0% entry 92%, cover 0% cover 100%; }
+    /* Room Notes: the pencil writes the line while the frame is pinned, in every tier. The cut that uncovers the
+       ink is repainted on the main thread, but only inside the piece's own small box. */
+    .rn-ink { animation: rn-ink-draw linear both; animation-timeline: --frame; animation-range: contain 2% contain 88%; }
+    .rn-sled { animation: rn-write linear both; animation-timeline: --frame; animation-range: contain 2% contain 88%; }
+    /* the cut paper comes in sheet by sheet, the nearest last */
+    .ku-l3, .ku-r3 { animation-range: entry 20% entry calc(100% + 60px), cover 0% cover 100%; }
+    .ku-l2, .ku-r2 { animation-range: entry 34% entry calc(100% + 150px), cover 0% cover 100%; }
+    .ku-l1, .ku-r1 { animation-range: entry 48% entry calc(100% + 240px), cover 0% cover 100%; }
+    /* the Scanner's frames deal out as the pair comes up the screen, the way the paper's pages fan */
+    .scanner-film .film-card { animation: linear both; animation-timeline: view(block); animation-range: entry 30% cover 56%; }
+    .scanner-film .film-card--1 { animation-name: film-deal-1; }
+    .scanner-film .film-card--2 { animation-name: film-deal-2; }
+    .scanner-film .film-card--3 { animation-name: film-deal-3; }
+
+    /* ---------------------------------------------------------------- OBJECTS ON THE PAGE
+       [data-depth="n"]: an object n layers above the page rides one pass of its own box through the screen.
+       1 is about 26 px each way; the paper lies almost on its sheet, the seal floats well above the paper.
+       Not for anything a script moves or swaps: the device frames in Room Notes get an entrance animation and a
+       FLIP from notes.js, and a second animation on them would be replaced by the first and pop back. */
+    [data-depth] { --dy: calc(var(--depth, 1) * 26px); animation: depth-pass linear both; animation-timeline: view(block); animation-range: cover 0% cover 100%; }
+    [data-depth="0.4"] { --depth: .4; } [data-depth="0.6"] { --depth: .6; } [data-depth="0.9"] { --depth: .9; }
+    [data-depth="1.2"] { --depth: 1.2; } [data-depth="1.6"] { --depth: 1.6; } [data-depth="2"] { --depth: 2; }
+  }
+}

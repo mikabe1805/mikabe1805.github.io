@@ -1,5 +1,5 @@
 /* Knowsy Breadboard Lab case page. Runs after core.js and probe.js (MB.Probe holds the shared net rule and
-   the exact notes). Five pieces:
+   the exact notes). Page interactions:
    1. the bench lamp in the arrival follows the pointer (transform only, idles with the shared scheduler);
    2. the legend under the Lab 1 capture spotlights each part on it;
    3. (removed: the Circuit view capture, until the lab's renderer draws Lab 1's topology correctly);

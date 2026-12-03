@@ -13,3 +13,12 @@
 .engine, .engine-foot, .rules-live { display: none !important; }
 /* the bench lamp needs its script to come on; without it the LED on the homepage board shows lit */
 .kn-strip-led { opacity: 1 !important; }
+/* the scanner's round needs its script: without it the frame shows with what the scanner recorded for this end */
+.scan-play-acts, .scan-play-reads, .scan-play-strip, .scan-play-say, .scan-play-hint, .scan-play-cv, .scan-play-kicker { display: none !important; }
+.scan-play-notes[hidden] { display: grid !important; }
+.scan-play-notes li { opacity: 1 !important; transform: none !important; }
+/* A bookmarked scanner section moved to its own page. */
+.moved-link { display: none; }
+.moved-link:target { display: block; }
+/* the Room Notes page needs its script to take ink: without it the page and the two other screens show as captures */
+.rn-dock, .rn-under, .rn-try, .rn-sync { display: none !important; }

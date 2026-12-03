@@ -4,8 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Knowsy Breadboard Lab | Mika Be</title>
-  <meta name="description" content="Knowsy Breadboard Lab, a browser breadboard for Rutgers ECE labs with 74LS chips and guided labs that check each step. Mika Be led its three-person team." />
+  <meta name="description" content="Knowsy Breadboard Lab, a browser breadboard for Rutgers ECE labs with 74LS chips and guided labs that check each step. Mika Be built the circuit solver and led the three-person team." />
   <meta name="author" content="Mika Be" />
+  <script>
+    function followMovedScannerLink() {
+      if (["#scanner", "#scanner-title", "#scanner-play", "#scanner-how"].includes(location.hash)) {
+        location.replace("breadboard-scanner.html" + location.search + location.hash);
+      }
+    }
+    followMovedScannerLink();
+    addEventListener("hashchange", followMovedScannerLink);
+  </script>
   <link rel="canonical" href="https://mikabe1805.github.io/projects/knowsy.html" />
   <meta name="theme-color" content="#0d120f" />
   <meta property="og:type" content="article" />
@@ -29,11 +38,13 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <!-- font preloads over http only: from file:// a crossorigin preload is blocked (origin null) and the faces would not load -->
   <script>if (location.protocol !== "file:") ["EBGaramond-Variable", "Inter-Regular"].forEach(function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = ""; l.href = "../assets/fonts/" + f + ".woff2"; document.head.appendChild(l); });</script>
+  <script>(function () { try { var t = (/[?&]tier=(full|lite|still)/.exec(location.search) || [])[1] || sessionStorage.getItem("mb-tier"); if (t === "lite" || t === "still") { document.documentElement.classList.add("lite"); if (t === "still") document.documentElement.classList.add("still"); } } catch (e) {} })();</script>
   <link rel="stylesheet" href="../assets/css/site.css" />
   <link rel="stylesheet" href="../assets/css/case-knowsy.css" />
   <noscript><link rel="stylesheet" href="../assets/css/noscript.css" /></noscript>
   <script src="../assets/js/data.js" defer></script>
   <script src="../assets/js/core.js" defer></script>
+  <script src="../assets/js/tier.js" defer></script>
   <script src="../assets/js/probe.js" defer></script>
   <script src="../assets/js/case-knowsy.js" defer></script>
 </head>
@@ -63,7 +74,7 @@
         <h1 id="page-title">Knowsy Breadboard Lab</h1>
         <div class="kn-arrival-grid">
           <div>
-            <p class="lead">A virtual breadboard for Rutgers’ Digital Logic Design and Principles of EE&nbsp;II labs. Students can wire switches, LEDs, passives and 74LS chips with their datasheet pinouts the way they would at the bench, and a schematic draws itself from the wiring. I started the module in May 2026 and led its three-person team.</p>
+            <p class="lead">A virtual breadboard for Rutgers’ Digital Logic Design and Principles of EE&nbsp;II labs. Students can wire switches, LEDs, passives and 74LS chips with their datasheet pinouts the way they would at the bench, and a schematic draws itself from the wiring. I started the simulator in May 2026, led its three-person team and built its circuit solver, breadboard editor and schematic renderer.</p>
             <div class="links">
               <a class="pill pill--light" href="#try-circuit" data-arrive-focus>Probe the Lab 1 circuit <span class="arr kn-arr-down" aria-hidden="true">↓</span></a>
             </div>
@@ -418,6 +429,12 @@
       </div>
     </section>
 
+    <noscript>
+      <p class="wrap moved-link" id="scanner"><a href="breadboard-scanner.html#scanner">Open Breadboard Scanner</a></p>
+      <p class="wrap moved-link" id="scanner-title"><a href="breadboard-scanner.html#scanner-title">Open Breadboard Scanner</a></p>
+      <p class="wrap moved-link" id="scanner-play"><a href="breadboard-scanner.html#scanner-play">Open Breadboard Scanner</a></p>
+      <p class="wrap moved-link" id="scanner-how"><a href="breadboard-scanner.html#scanner-how">Open Breadboard Scanner</a></p>
+    </noscript>
     <nav class="wrap case-foot" aria-label="More work">
       <a href="room-of-days.html">Next room: Room of Days <span class="arr arr--fwd" aria-hidden="true">→</span></a>
       <a class="back" href="../index.html#work"><span aria-hidden="true">←</span> All work</a>
