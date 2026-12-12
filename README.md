@@ -38,7 +38,7 @@ paths, needs a server.
 | `assets/js/case-*.js` | one file per case page |
 | `assets/js/data.js`, `data-kuiper-tts.js` | inlined data: waveform peaks, word timings, the Kuiper phrase cuts, the content flags |
 | `assets/world/` | the room art, captures and App Store frames the homepage uses |
-| `assets/room-of-days/`, `assets/room-notes/` | assets only those case pages use; Knowsy uses `assets/knowsy-*.webp`. Breadboard Scanner uses `assets/scanner-*.webp` and `assets/scanner-play/` |
+| `assets/room-of-days/`, `assets/room-notes/` | assets only those case pages use; Knowsy uses `assets/knowsy-*.webp`. Breadboard Scanner uses `assets/scanner-*.webp`, `assets/scanner-play/`, `assets/scanner-catch/` and `assets/scanner-map/` |
 | `assets/social-preview.jpg`, `assets/social/` | link previews (1200 x 630) for the homepage and each case page |
 | `assets/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | the icon; the ICO (16, 32 and 48 px) and the 180 px touch icon are rendered from the SVG |
 | `audio/world/` | every clip the pages play: opt-in, never autoplayed, `preload="none"` until hover, focus or play |
@@ -145,7 +145,14 @@ are both honored, and the site works with storage blocked.
 
 ### Breadboard Scanner
 
-- Mika built this independent computer vision project to read connections on a physical board from phone video. Its case page opens with a playable wire-reading round. Four numbered specs run down a left rail (register, check coverage, read blind, score), and each
+- Mika built this independent computer vision project to read connections on a physical board from phone video. Its case page opens with the read of 2026-12-03, the first board its rules had not seen (Mika's own Lab 10
+  build): one straightened video frame with a lamp on each end of the answer list, the lead the readers placed in
+  Li28 ringed, and one of the two close-ups it was read from, with rows 27 and 28 named. The picture shows as
+  filmed first and the read comes on over it; two buttons switch between the two. Under it are that read's numbers,
+  the two close-ups with the readers' answers and notes as written, one frame as filmed with the two rows drawn
+  from its registration, and what the read rests on: that lead is confirmed, the rest of the answer list is a
+  by-eye reading with one entry since corrected, and the readers placed about half the board. The November work follows under "Where it
+  started": a playable wire-reading round, then four numbered specs run down a left rail (register, check coverage, read blind, score), and each
   one's evidence sits beside it. The Video Coverage Assistant's report on one board of his own lab build is drawn in
   the page's colours as a Tilt Compass (one dot per registered frame, by camera direction and tilt) and a plan of
   the board with every tracked half-row marked; choosing a row shows the tool's own sentence about it and lights the
@@ -179,7 +186,13 @@ repository (see `.gitignore`) because it names local paths.
   scanner's own coverage report for board M4 of Mika's own lab build (run on 2026-11-20) and from its frame
   registry; nothing in them is typed by hand. The capture that opens from the caption is a screenshot of the
   scanner's own local page on the same board, taken that day. The three close-ups are crops the scanner cut from
-  his own scan video for the blind read of 2026-11-17, with the registration’s row and column axes drawn on. No one else's board appears.
+  his own scan video for the blind read of 2026-11-17, with the registration’s row and column axes drawn on. The opening's pictures (`assets/scanner-catch/`) are cut
+  from Mika's own two clips of the Lab 10 build, filmed on 2026-12-03: `board.webp` is one frame straightened with
+  the scanner's registration of it, `t066.webp` and `t122.webp` are the two close-ups as the readers got them
+  (re-encoded only), `t122-clean.webp` is the second one cut again without its tick bands (it matches the reader's
+  picture to under 1 part in 255), and `li28-filmed.webp` is a square of one frame as filmed. The lamps' places and
+  states are generated from the scan's answer list and score file. No photo is retouched; the board picture is
+  dimmed by the page while the read is shown. No one else's board appears. The wires section (`assets/scanner-map/`) is drawn on a canvas by `assets/js/scanner-wires.js` from `map.json`: the scanner's own 3D model of the same Lab 10 board as of 2026-12-05 (each followed wire as points in space, the hole each end was placed in and how, the three chips and their pins), exported without changing a coordinate; `wires.webp` is a capture of that canvas, shown until the script has the data. The 7 of 7 score beside it is a development score on that board, and the page says so.
 - **Icons.** `favicon.ico` and `apple-touch-icon.png` are rendered from `assets/favicon.svg`.
 - **Fonts.** EB Garamond, Inter and JetBrains Mono for the site, and Instrument Serif and DM Sans for the older
   résumé page, all self-hosted under the SIL Open Font License (`assets/licenses/`).

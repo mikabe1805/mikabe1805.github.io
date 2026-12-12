@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Breadboard Scanner | Mika Be</title>
-  <meta name="description" content="I built a scanner that places the wire ends of a breadboard in the right row from phone video. Try reading one wire end across 25 frames." />
+  <meta name="description" content="I built a scanner that reads breadboard wiring from phone video. On the first board its rules had never seen, the scan showed a lead one row off its op-amp pin that we had missed." />
   <meta name="author" content="Mika Be" />
   <link rel="canonical" href="https://mikabe1805.github.io/projects/breadboard-scanner.html" />
   <meta name="theme-color" content="#14110f" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Mika Be" />
   <meta property="og:title" content="Breadboard Scanner | Mika Be" />
-  <meta property="og:description" content="I built a computer vision tool that reads wire connections on a physical breadboard from phone footage. Try reading one wire end across 25 frames." />
+  <meta property="og:description" content="A scanner that reads breadboard wiring from phone video. On the first board its rules had never seen, the scan showed a lead one row off its op-amp pin that we had missed." />
   <meta property="og:url" content="https://mikabe1805.github.io/projects/breadboard-scanner.html" />
   <meta property="og:image" content="https://mikabe1805.github.io/assets/scanner-play/p05.webp" />
   <meta property="og:image:alt" content="A phone video frame showing the orange wire near rows 10 and 11 on my op-amp breadboard." />
@@ -28,6 +28,7 @@
   <script src="../assets/js/core.js" defer></script>
   <script src="../assets/js/tier.js" defer></script>
   <script src="../assets/js/case-scanner.js" defer></script>
+  <script src="../assets/js/scanner-wires.js" defer></script>
 </head>
 <body data-world="scanner" data-room="Breadboard Scanner" data-base="../">
   <a class="skip" href="#main">Skip to content</a>
@@ -45,7 +46,15 @@
 
   <main id="main">
     <!-- ============================================================ BREADBOARD SCANNER
-         Every number is in the scanner repo's own results files (clear-sightings-v2-2026-11-17/RESULTS.md: the blind
+         The opening is the read of 2026-12-03, my Lab 10 board, the first board the scanner's rules had not seen.
+         Its facts are in the scanner repo's lab7-ece363/my-build-2026-12-03/: RESULTS.md (87 sightings, none wrong;
+         35 of 65 ends from six views, 15 from three; the lead in Li28), truth/truth.json (U1 in rows 24 to 27; my
+         confirmation of that lead on the same evening) and read/out/ (key.json: close-ups t066 and t122 are frames
+         f034 and f038 of the first clip; their answer files hold the two notes quoted). Only the Li28 lead is
+         confirmed: the rest of the answer list is a by-eye reading, and the page says so. The board picture is frame
+         f010 straightened with that frame's registration; lamps sit on the answer list's ends, lit where
+         read/out/score.json counts the end as placed. Pictures and lamp positions: make_assets.py (see README).
+         Below it, the November work. Every number there is in the scanner repo's own results files (clear-sightings-v2-2026-11-17/RESULTS.md: the blind
          read of November 17, and the two-read union by local replay); the 416 tests were re-run on 2026-11-20 with no
          API key set, all passing. The round ("Your turn") plays on the 25 frames the scanner's registry holds for
          board M4: its facts and the provenance of its pictures are at the top of assets/js/scanner-play.js. Under it,
@@ -55,12 +64,175 @@
          caption. -->
     <section class="room scanner-case" id="scanner" aria-labelledby="scanner-title">
       <div class="wrap">
-        <div class="scan-head">
-          <div>
-            <p class="kicker">Independent computer vision project · November 2026</p>
+        <div class="scan-hero">
+          <div class="scan-hero-copy">
+            <p class="kicker">Independent computer vision project · November to December 2026</p>
             <h1 id="scanner-title" tabindex="-1" data-room-heading>Breadboard Scanner</h1>
+            <p class="scan-hero-say">On the first board its rules had never seen, the scan showed a wiring fault we had missed.</p>
+            <p class="body-2">On December 3, 2026 I filmed my ECE 363 Lab 10 build, a three-op-amp instrumentation amplifier for a load cell, in two phone clips. The readers that place each end are vision models that see only close-ups, with no handout and no answer list. They put one yellow lead in hole Li28. The op-amp it was meant for sits in rows 24 to 27, so its pin 5 is in row 27. In row 28 the lead was one row off and connected to nothing.</p>
+            <p class="body-2">I confirmed that evening that it was meant for pin 5. We had not noticed.</p>
+            <p class="scan-hero-acts">
+              <a class="pill pill--light" href="#scanner-play">Try reading a wire <span class="arr arr--fwd" aria-hidden="true">→</span></a>
+              <a class="text-link" href="#scanner-how">How it works</a>
+            </p>
           </div>
-          <p class="body-2">I built a scanner that places the wire ends of my op-amp breadboard in the right row from a phone video. It registers every frame to the hole grid, cuts close-ups of each end from several angles, and has a vision model read them. An end that no frame shows clearly stays unplaced.</p>
+
+          <!-- the catch: one straightened frame of the clip with a lamp on each end of the answer list, the lead in
+               Li28 ringed, and one of the two close-ups the readers got. The picture opens as filmed and the read
+               comes on over it (case-scanner.js); without a script it shows the read. -->
+          <figure class="scan-catch" id="scanner-catch" data-scan-catch data-state="read">
+            <div class="scan-catch-frame">
+              <div class="scan-catch-stage">
+                <div class="scan-catch-plane">
+                  <img src="../assets/scanner-catch/board.webp" width="1520" height="1000" decoding="async" alt="My Lab 10 breadboard from above, rows 21 to 46 of both panels: three op-amp chips, six resistors, and yellow, red, purple and green jumper wires." />
+                  <div class="scan-catch-dim" aria-hidden="true"></div>
+                  <div class="scan-catch-lamps" aria-hidden="true"><i style="left:20.26%;top:10.40%;--d:0.13s"></i><i class="lit" style="left:22.89%;top:10.40%;--d:0.13s"></i><i class="lit" style="left:30.79%;top:10.40%;--d:0.13s"></i><i class="lit" style="left:51.58%;top:10.40%;--d:0.13s"></i><i class="lit" style="left:12.37%;top:14.40%;--d:0.18s"></i><i class="lit" style="left:17.63%;top:14.40%;--d:0.18s"></i><i class="lit" style="left:22.89%;top:14.40%;--d:0.18s"></i><i style="left:30.79%;top:14.40%;--d:0.18s"></i><i class="lit" style="left:36.05%;top:14.40%;--d:0.18s"></i><i class="lit" style="left:48.82%;top:14.40%;--d:0.18s"></i><i style="left:15.00%;top:18.40%;--d:0.23s"></i><i style="left:22.89%;top:18.40%;--d:0.23s"></i><i class="lit" style="left:30.79%;top:18.40%;--d:0.23s"></i><i style="left:36.05%;top:18.40%;--d:0.23s"></i><i style="left:41.32%;top:18.40%;--d:0.23s"></i><i class="lit" style="left:17.63%;top:22.40%;--d:0.28s"></i><i style="left:22.89%;top:22.40%;--d:0.28s"></i><i class="lit" style="left:30.79%;top:22.40%;--d:0.28s"></i><i style="left:51.58%;top:22.40%;--d:0.28s"></i><i class="lit" style="left:48.82%;top:26.40%;--d:0.33s"></i><i class="lit" style="left:69.63%;top:30.40%;--d:0.38s"></i><i style="left:77.53%;top:30.40%;--d:0.38s"></i><i class="lit" style="left:61.74%;top:34.40%;--d:0.43s"></i><i class="lit" style="left:67.00%;top:34.40%;--d:0.43s"></i><i style="left:69.63%;top:34.40%;--d:0.43s"></i><i class="lit" style="left:77.53%;top:34.40%;--d:0.43s"></i><i style="left:80.16%;top:34.40%;--d:0.43s"></i><i style="left:51.58%;top:38.40%;--d:0.48s"></i><i class="lit" style="left:59.11%;top:38.40%;--d:0.48s"></i><i class="lit" style="left:61.74%;top:38.40%;--d:0.48s"></i><i style="left:69.63%;top:38.40%;--d:0.48s"></i><i class="lit" style="left:77.53%;top:38.40%;--d:0.48s"></i><i style="left:82.79%;top:38.40%;--d:0.48s"></i><i class="lit" style="left:88.05%;top:38.40%;--d:0.48s"></i><i class="lit" style="left:67.00%;top:42.40%;--d:0.53s"></i><i style="left:69.63%;top:42.40%;--d:0.53s"></i><i style="left:77.53%;top:42.40%;--d:0.53s"></i><i class="lit" style="left:48.82%;top:46.40%;--d:0.58s"></i><i class="lit" style="left:22.89%;top:50.40%;--d:0.63s"></i><i class="lit" style="left:30.79%;top:50.40%;--d:0.63s"></i><i style="left:12.37%;top:54.40%;--d:0.68s"></i><i style="left:17.63%;top:54.40%;--d:0.68s"></i><i style="left:22.89%;top:54.40%;--d:0.68s"></i><i class="lit" style="left:30.79%;top:54.40%;--d:0.68s"></i><i class="lit" style="left:36.05%;top:54.40%;--d:0.68s"></i><i style="left:17.63%;top:58.40%;--d:0.73s"></i><i style="left:22.89%;top:58.40%;--d:0.73s"></i><i style="left:30.79%;top:58.40%;--d:0.73s"></i><i class="lit" style="left:36.05%;top:58.40%;--d:0.73s"></i><i class="lit" style="left:41.32%;top:58.40%;--d:0.73s"></i><i style="left:17.63%;top:62.40%;--d:0.78s"></i><i class="lit" style="left:22.89%;top:62.40%;--d:0.78s"></i><i style="left:30.79%;top:62.40%;--d:0.78s"></i><i style="left:51.58%;top:70.40%;--d:0.88s"></i><i style="left:5.18%;top:74.40%;--d:0.93s"></i><i style="left:59.11%;top:74.40%;--d:0.93s"></i><i style="left:61.74%;top:74.40%;--d:0.93s"></i></div>
+                  <span class="scan-catch-ring" style="left:38.68%;top:26.40%" aria-hidden="true"><b>Li28</b></span>
+                </div>
+                <div class="scan-catch-sweep" aria-hidden="true"></div>
+                <p class="scan-play-chip" aria-hidden="true">One video frame, straightened</p>
+              </div>
+            </div>
+            <svg class="scan-catch-wire" aria-hidden="true" focusable="false"><path pathLength="1" d="" /></svg>
+            <div class="scan-catch-lens">
+              <div class="scan-catch-lens-pic">
+                <div class="scan-catch-lens-in">
+                  <img src="../assets/scanner-catch/t122-clean.webp" width="563" height="563" decoding="async" alt="Close-up beside the first op-amp. A yellow wire ends above row 27 and its bare grey lead curves down into the hole in row 28, column i. The black chip’s last row of legs is row 27, one row above it." />
+                  <span class="scan-catch-row" data-row="27" style="top:41.81%" aria-hidden="true"><b>27</b><em>op-amp pin 5</em></span>
+                  <span class="scan-catch-row" data-row="28" style="top:53.17%" aria-hidden="true"><b>28</b><em>the lead</em></span>
+                  <span class="scan-catch-ring scan-catch-ring--lens" style="left:42.89%;top:53.17%" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+            <div class="scan-catch-foot">
+              <div class="scan-catch-switch" role="group" aria-label="What the picture shows">
+                <button class="text-btn" type="button" data-catch-set="filmed" aria-pressed="false">As filmed</button>
+                <button class="text-btn" type="button" data-catch-set="read" aria-pressed="true">As read</button>
+              </div>
+              <ul class="scan-catch-key">
+                <li data-k="lit"><i aria-hidden="true"></i>placed by the readers</li>
+                <li data-k="dim"><i aria-hidden="true"></i>left unplaced</li>
+                <li data-k="ring"><i aria-hidden="true"></i>the lead in Li28</li>
+              </ul>
+            </div>
+            <figcaption>One frame of the video, straightened to the hole grid by the scanner’s registration of that frame. Each lamp is a wire end, resistor lead or chip leg on the answer list, lit where the readers placed it. The close-up is one of the two the readers got of the ringed lead.</figcaption>
+          </figure>
+        </div>
+
+        <dl class="scan-scan-facts scan-scan-facts--catch">
+          <div><dt>close-ups from different frames read the lead into Li28, each read on its own. A reader that would have to guess answers unclear</dt><dd><b class="num">2</b> close-ups</dd></div>
+          <div><dt>times a reader named a hole on this board. All matched the answer list that day. I have since corrected one entry of that list</dt><dd><b class="num">87</b> readings</dd></div>
+          <div><dt>of the answer list’s wire ends, resistor leads and chip legs placed, from up to six views of each part of the board. The first three views placed 15</dt><dd><b class="num">35</b> of 65</dd></div>
+        </dl>
+
+        <div class="scan-stage scan-stage--catch">
+          <div class="scan-specs" data-reveal>
+            <article class="scan-spec">
+              <h2 class="scan-spec-h">One row below pin 5</h2>
+              <p>A breadboard joins the five holes of a row on each side of its centre channel. The op-amp sits across the channel in rows 24 to 27, which puts its pin 5 in row 27. The yellow lead is the second leg of the offset-null pot. Both close-ups put it in row 28, where it connected to nothing.</p>
+              <svg class="scan-pins" viewBox="0 0 360 200" role="img" aria-labelledby="scan-pins-t scan-pins-d"><title id="scan-pins-t">Where the lead went</title><desc id="scan-pins-d">Rows 24 to 28 of the board beside the op-amp. The chip’s pins 8, 7, 6 and 5 are in rows 24, 25, 26 and 27 of column f. The lead is in row 28, column i, one row below pin 5.</desc>
+                <g class="scan-pins-letters"><text x="70" y="18">e</text><text x="136" y="18">f</text><text x="168" y="18">g</text><text x="200" y="18">h</text><text x="232" y="18">i</text><text x="264" y="18">j</text></g>
+                <g class="scan-pins-rows"><text x="22" y="46">24</text><text x="22" y="76">25</text><text x="22" y="106">26</text><text x="22" y="136">27</text><text x="22" y="166">28</text></g>
+                <g class="scan-pins-strips"><rect x="124" y="32" width="152" height="20" rx="10"/><rect x="124" y="62" width="152" height="20" rx="10"/><rect x="124" y="92" width="152" height="20" rx="10"/><rect class="is-pin" x="124" y="122" width="152" height="20" rx="10"/><rect class="is-lead" x="124" y="152" width="152" height="20" rx="10"/></g>
+                <g class="scan-pins-holes"><circle cx="70" cy="42" r="3.2"/><circle cx="70" cy="72" r="3.2"/><circle cx="70" cy="102" r="3.2"/><circle cx="70" cy="132" r="3.2"/><circle cx="70" cy="162" r="3.2"/><circle cx="136" cy="42" r="3.2"/><circle cx="168" cy="42" r="3.2"/><circle cx="200" cy="42" r="3.2"/><circle cx="232" cy="42" r="3.2"/><circle cx="264" cy="42" r="3.2"/><circle cx="136" cy="72" r="3.2"/><circle cx="168" cy="72" r="3.2"/><circle cx="200" cy="72" r="3.2"/><circle cx="232" cy="72" r="3.2"/><circle cx="264" cy="72" r="3.2"/><circle cx="136" cy="102" r="3.2"/><circle cx="168" cy="102" r="3.2"/><circle cx="200" cy="102" r="3.2"/><circle cx="232" cy="102" r="3.2"/><circle cx="264" cy="102" r="3.2"/><circle cx="136" cy="132" r="3.2"/><circle cx="168" cy="132" r="3.2"/><circle cx="200" cy="132" r="3.2"/><circle cx="232" cy="132" r="3.2"/><circle cx="264" cy="132" r="3.2"/><circle cx="136" cy="162" r="3.2"/><circle cx="168" cy="162" r="3.2"/><circle cx="200" cy="162" r="3.2"/><circle cx="264" cy="162" r="3.2"/></g>
+                <g class="scan-pins-legs"><path d="M70 42H88M70 72H88M70 102H88M70 132H88M118 42H136M118 72H136M118 102H136M118 132H136"/></g>
+                <rect class="scan-pins-chip" x="86" y="28" width="34" height="118" rx="4"/><path class="scan-pins-notch" d="M97 28a6 6 0 0 0 12 0"/>
+                <g class="scan-pins-n"><text x="93" y="45">1</text><text x="93" y="75">2</text><text x="93" y="105">3</text><text x="93" y="135">4</text><text x="113" y="45">8</text><text x="113" y="75">7</text><text x="113" y="105">6</text><text class="is-pin" x="113" y="135">5</text></g>
+                <circle class="scan-pins-lead" cx="232" cy="162" r="5.2"/>
+                <path class="scan-pins-gap" d="M232 141v10M228.5 147.5l3.5 4 3.5-4"/>
+                <g class="scan-pins-tags"><text class="is-pin" x="288" y="136">pin 5</text><text class="is-lead" x="288" y="166">the lead</text></g>
+              </svg>
+            </article>
+          </div>
+          <div class="scan-catch-proof" data-reveal>
+          <figure class="scan-proofs">
+            <div class="scan-proof-row" data-swipe-label="The two close-ups of the lead and one frame as filmed. Scroll sideways for more." data-swipe-role="region">
+              <article class="scan-proof">
+                <img src="../assets/scanner-catch/t066.webp" alt="Close-up beside the first op-amp with row and column ticks drawn around it. A green wire and two yellow wires cross the picture. Under them a short bare lead curves from a yellow wire’s end down into the hole at row 28, column i." width="607" height="593" loading="lazy" decoding="async" />
+                <div class="scan-proof-body">
+                  <p class="scan-proof-verdict"><span class="scan-badge" data-v="clear">lead</span><span class="scan-badge scan-badge--hole">Li28</span></p>
+                  <p class="scan-proof-say">“bare lead curves from yellow insulation into Li28”</p>
+                  <p class="scan-proof-out" data-out="placed"><b>First read</b>One of three views cut of this part of the board.</p>
+                </div>
+              </article>
+              <article class="scan-proof">
+                <img src="../assets/scanner-catch/t122.webp" alt="A second close-up of the same spot from another frame, with row and column ticks. The yellow wire’s end and its bare grey lead are in plain view, and the lead goes into the hole at row 28, column i. The black chip ends at row 27." width="607" height="593" loading="lazy" decoding="async" />
+                <div class="scan-proof-body">
+                  <p class="scan-proof-verdict"><span class="scan-badge" data-v="clear">lead</span><span class="scan-badge scan-badge--hole">Li28</span></p>
+                  <p class="scan-proof-say">“bare grey lead from yellow end into Li28”</p>
+                  <p class="scan-proof-out" data-out="placed"><b>Second look</b>Another frame of the same clip, read without the first answer.</p>
+                </div>
+              </article>
+              <article class="scan-proof">
+                <div class="scan-proof-pic">
+                  <img src="../assets/scanner-catch/li28-filmed.webp" alt="The same spot in a frame of the video before straightening: the corner of the black op-amp chip, and a yellow wire whose bare lead goes into a hole one row past the chip’s last pin." width="600" height="600" loading="lazy" decoding="async" />
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="is-pin" x1="25.4" y1="55.84" x2="69.37" y2="41.63"/><line class="is-lead" x1="29.07" y1="66.54" x2="73.11" y2="52.27"/></svg>
+                  <span class="scan-proof-tag is-pin" style="left:71.6%;top:39.4%" aria-hidden="true">27</span>
+                  <span class="scan-proof-tag is-lead" style="left:75.3%;top:50.1%" aria-hidden="true">28</span>
+                </div>
+                <div class="scan-proof-body">
+                  <p class="scan-proof-verdict"><span class="scan-badge" data-v="none">as filmed</span></p>
+                  <p class="scan-proof-plain">The same spot in a frame of the clip before straightening. The two lines are rows 27 and 28 as the registration places them in that frame.</p>
+                </div>
+              </article>
+            </div>
+            <figcaption>The first two pictures are the close-ups as the readers got them, with the row and column ticks the registration draws on each one. The badge is the reader’s answer and the line under it is its note, both as written. A reader may answer only lead, insulation or unclear.</figcaption>
+          </figure>
+            <div class="scan-limits scan-limits--catch">
+              <h3 class="scan-sub">What this read rests on</h3>
+              <div class="scan-limits-cols">
+                <p>The lead in Li28 is confirmed. The rest of the answer list was read from the full-size frames by an AI assistant and has not been checked against the board. I have since corrected one of its entries, so these counts are against that list and the board as a whole is not verified.</p>
+                <p>The readers placed about half of this board. Its format, two panels of 63 rows, was new to the scanner, so the read ran through an adapter written that day. The readers’ rule carried over, and the question widened from one marked end to every end in view.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- the wires: the scanner's own 3D model of the same board, as of 2026-12-05 (scanner repo,
+             lab7-ece363/my-build-2026-12-03/rails-2026-12-05/: SKETCH3D-RESULTS.md and out/full_map.jpg, the tool's
+             own drawing of this map). Drawn on a canvas by assets/js/scanner-wires.js from assets/scanner-map/map.json,
+             which make_map.py writes from the scanner's outputs without changing a coordinate. The score is a
+             development score: the last rules were written with this board's answer list known, and the page says so. -->
+        <div class="scan-head scan-head--wires">
+          <h2 id="scanner-wires" tabindex="-1">Then it followed the wires</h2>
+          <p class="body-2">Two days later the scanner could do more than place ends. It measures where the camera was for each of 95 frames, finds each wire in space from the views that agree, and joins a wire to the two holes it ends in. On this board, the one these steps were developed on, it placed both ends of all seven jumper wires, with none wrong, and put the three op-amps on the map with their pins numbered.</p>
+        </div>
+        <figure class="scan-wires" id="scanner-wires-fig" data-scan-wires data-src="../assets/scanner-map/map.json">
+          <div class="scan-wires-grid">
+            <div class="scan-wires-frame">
+              <div class="scan-wires-stage">
+                <img class="scan-wires-still" src="../assets/scanner-map/wires.webp" width="792" height="595" loading="lazy" decoding="async" alt="The scanner’s model of my Lab 10 board, tilted: seven jumper wires in yellow, red and green arc over a grid of holes, each ending in a ringed hole, with three op-amp chips between them." />
+                <canvas tabindex="0" role="img" aria-label="The scanner’s 3D model of my Lab 10 board: seven jumper wires arcing over the hole grid, each ending in a ringed hole, and three op-amp chips. Arrow keys turn it."></canvas>
+                <p class="scan-play-chip" aria-hidden="true">The scanner’s 3D model of the board</p>
+                <p class="scan-wires-hint" data-wires-hint aria-hidden="true">Drag to turn it</p>
+              </div>
+            </div>
+            <div class="scan-wires-side">
+              <div class="scan-catch-switch" role="group" aria-label="Where the board is seen from">
+                <button class="text-btn" type="button" data-wires-view="above" aria-pressed="false">From above</button>
+                <button class="text-btn" type="button" data-wires-view="lifted" aria-pressed="true">Lifted</button>
+              </div>
+              <h3 class="scan-wires-h">The seven jumper wires</h3>
+              <ul class="scan-wires-list" data-wires-list></ul>
+              <p class="scan-wires-say" data-wires-say data-rest="Pick a wire to see how the scanner placed each of its ends." aria-live="polite">Pick a wire to see how the scanner placed each of its ends.</p>
+              <ul class="scan-catch-key scan-wires-key">
+                <li data-k="both"><i aria-hidden="true"></i>both ends placed</li>
+                <li data-k="open"><i aria-hidden="true"></i>followed, one end still open</li>
+                <li data-k="end"><i aria-hidden="true"></i>the hole an end was placed in</li>
+              </ul>
+            </div>
+          </div>
+          <figcaption>Drawn on this page from the scanner’s own model of December 5, 2026. Each thick line is a jumper wire as the scanner followed it through the frames of my two clips, and each ring is the hole it placed that end in. Thin lines are wires it followed with an end still open, most of them leaving the board. Height is the model’s least certain direction.</figcaption>
+        </figure>
+        <dl class="scan-scan-facts scan-scan-facts--wires">
+          <div><dt>jumper wires joined to the right two holes, none wrong. A board it has not seen is the next test</dt><dd><b class="num">7</b> of 7</dd></div>
+          <div><dt>on the three op-amps, numbered from the pin-1 end read in the frames, so a wire’s end can be named by the pin it meets</dt><dd><b class="num">24</b> pins</dd></div>
+          <div><dt>each with its own measured camera, to about 1.2 pixels. One wire end seen from three directions becomes one point in space</dt><dd><b class="num">95</b> frames</dd></div>
+        </dl>
+
+        <div class="scan-head">
+          <h2 id="scanner-start" tabindex="-1">Where it started: one board, in November</h2>
+          <p class="body-2">I built the scanner on one board first, the output stage of my op-amp lab build. It places that board’s wire ends in the right row from a phone video: it registers every frame to the hole grid, cuts close-ups of each end from several angles, and has a vision model read them. An end that no frame shows clearly stays unplaced.</p>
         </div>
         <dl class="scan-scan-facts">
           <div><dt>wire ends of my op-amp lab build placed in the right row, from two model reads of one phone clip</dt><dd><b class="num">14</b> of 23</dd></div>
@@ -270,7 +442,7 @@
               <h3 class="scan-sub">What the count rests on</h3>
               <div class="scan-limits-cols">
                 <p>Under the two-view rule recorded before the read, the single read stays at 9 of 23 and the two reads together reach 11. The reference they are scored against is an earlier model reading of the same board, corrected by eye. Four ends the tracer missed were given to the reader from the reference: one of the 9 placements and two of the 11 are among them.</p>
-                <p>This is a count on one video of one board. As the compass shows, the clip has no sharp view past 28.9° from vertical, so the next test is a board the rules have not seen, filmed low.</p>
+                <p>This is a count on one video of one board, and as the compass shows, the clip has no sharp view past 28.9° from vertical. The next test had to be a board the rules had not seen. That was <a href="#scanner-catch">the Lab 10 board at the top of this page</a>.</p>
               </div>
             </div>
           </div>
