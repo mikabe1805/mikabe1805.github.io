@@ -1,6 +1,4 @@
-/* Mika Be portfolio: lightweight homepage scroll progress bar + one-shot 3D paper-craft edge reveals.
-   Zero per-frame layout reads: scroll progress runs on MB.loop (GPU scaleX only), and edge reveals fire
-   once via IntersectionObserver and settle into flat GPU-composited transforms. */
+/* Homepage progress uses the shared frame scheduler. */
 (function () {
   "use strict";
   var MB = window.MB;
@@ -29,69 +27,35 @@
     MB.onLayout(measureScroll);
     MB.loop.add(tickProgress);
   }
+})();
 
-  var crafts = MB.$$("[data-craft]");
-  var tabs = MB.$$("[data-craft-tab]");
-  if (!crafts.length && !tabs.length) return;
-
-  function revealCraft(el) {
-    el.classList.add("craft-in");
+(function () {
+  'use strict';
+  const link = document.getElementById('fault-invite');
+  const box = document.getElementById('fault-viewer');
+  if (!link || !box || typeof box.showModal !== 'function') return;
+  const buttons = Array.from(box.querySelectorAll('.fv-options button'));
+  const panels = Array.from(box.querySelectorAll('[data-fault-panel]'));
+  const note = document.getElementById('fault-note');
+  const notes = [note.textContent,
+    'One row off. I aligned the video with the breadboard grid. Pin 5 is in row 27, but the yellow lead enters row 28.',
+    'A second frame confirms row 28, even with another wire crossing the view. The lead missed pin 5 and connected to nothing.'];
+  function show(i) {
+    panels.forEach((p, n) => { p.hidden = n !== i; });
+    buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+    note.textContent = notes[i];
   }
-
-  if (MB.reduced() || !("IntersectionObserver" in window)) {
-    crafts.forEach(revealCraft);
-    tabs.forEach(revealCraft);
-    return;
-  }
-
-  var vh = MB.vh || window.innerHeight || 900;
-  var pendingCrafts = [];
-  crafts.forEach(function (el) {
-    if (el.getBoundingClientRect().top < vh * 1.02) {
-      revealCraft(el);
-    } else {
-      pendingCrafts.push(el);
-    }
+  link.setAttribute('aria-haspopup', 'dialog');
+  link.setAttribute('aria-controls', box.id);
+  link.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button > 0) return;
+    show(0);
+    box.showModal();
+    e.preventDefault();
+    box.scrollTop = 0;
   });
-
-  if (pendingCrafts.length) {
-    var craftIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting && entry.boundingClientRect.top >= vh) return;
-        revealCraft(entry.target);
-        craftIO.unobserve(entry.target);
-      });
-    }, { threshold: 0.05, rootMargin: "40px 0px -3% 0px" });
-
-    pendingCrafts.forEach(function (el) {
-      craftIO.observe(el);
-    });
-  }
-
-  /* Observe each section for its edge index tab so off-screen tab transforms don't clip themselves. */
-  var pendingTabs = [];
-  tabs.forEach(function (tab) {
-    var room = tab.parentElement;
-    if (!room) return;
-    if (room.getBoundingClientRect().top < vh * 0.96) {
-      revealCraft(tab);
-    } else {
-      pendingTabs.push({ room: room, tab: tab });
-    }
-  });
-
-  if (pendingTabs.length) {
-    var tabIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting && entry.boundingClientRect.top >= vh) return;
-        var item = pendingTabs.find(function (p) { return p.room === entry.target; });
-        if (item) revealCraft(item.tab);
-        tabIO.unobserve(entry.target);
-      });
-    }, { threshold: 0.04, rootMargin: "0px 0px -4% 0px" });
-
-    pendingTabs.forEach(function (item) {
-      tabIO.observe(item.room);
-    });
-  }
+  buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  box.querySelector('.fv-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('close', () => link.focus({preventScroll: true}));
 })();

@@ -1,0 +1,143 @@
+/* A second camera angle beside the fixed reference. Both crops are centred on j17. */
+.scanner-film .film-view .film-angle {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+/* Keep the alternate angles in the lazy-loading area before the first swipe. */
+.scanner-film .film-view .film-angle[data-parked] { opacity: 0; }
+.film-view > span { z-index: 1; }
+.film-target {
+  position: absolute; z-index: 1; top: 50%; left: 50%; width: 11%; aspect-ratio: 1;
+  border: 2px solid #481e56; outline: 1px solid #fff7dd; border-radius: 50%;
+  transform: translate(-50%, -50%); box-shadow: 0 0 0 100vmax rgb(18 10 23 / .12);
+  pointer-events: none;
+}
+.film-target::after {
+  content: ""; position: absolute; inset: -27%; border: 1px solid #481e56; border-radius: inherit;
+}
+.scanner-film .film-control {
+  display: flex; gap: 18px; align-items: center; color: var(--text);
+  font: 500 13px/1.4 var(--mono); margin-bottom: 3px;
+}
+.film-control input {
+  flex: 1; min-width: 60px; width: 100%; height: 44px; margin: 0;
+  accent-color: #f6c98d; cursor: ew-resize; touch-action: pan-y;
+}
+.scanner-film .film-note {
+  position: static; background: none; color: var(--text-2); padding: 0; font: inherit;
+  display: block; min-height: 3em; line-height: 1.5;
+}
+
+/* A phone has no wide margin beside the text. Frame only the room's illustration.
+   The paper edges stay inside the sheet's gutter throughout the Kuiper section. */
+@media screen and (max-width: 900px) {
+  .rod > .frame--rod, .kuiper > .frame--ku {
+    display: block; position: absolute; inset: 0; z-index: 4; overflow: clip;
+    pointer-events: none; user-select: none; view-timeline: --frame block;
+  }
+  .rod > .frame--rod { height: clamp(380px, 70svh, 620px); bottom: auto; }
+  .frame--rod .fp { display: none; }
+  .frame--rod .rod-vine-l, .frame--rod .rod-vine-r {
+    display: block; position: absolute; width: clamp(62px, 16vw, 114px); top: -14px;
+    --d: 11px; --sw: 1deg;
+  }
+  .frame--rod .rod-vine-l { left: -6px; transform-origin: top left; }
+  .frame--rod .rod-vine-r { right: -6px; transform-origin: top right; }
+  .kuiper > .frame--ku { border-radius: inherit; }
+  .frame--ku .frame-pin { position: sticky; top: 0; height: 100vh; overflow: clip; }
+  .frame--ku .fp { position: absolute; height: 140%; top: -20%; width: calc(var(--gutter) * .78); --d: 15px; --r0: 0deg; }
+  .frame--ku .fp--l { left: 0; }
+  .frame--ku .fp--r { right: 0; }
+  .frame--ku .ku-l2, .frame--ku .ku-r2 { width: calc(var(--gutter) * .55); --d: 28px; }
+  .frame--ku .ku-l1, .frame--ku .ku-r1 { width: calc(var(--gutter) * .31); --d: 44px; }
+  html.still .frame--rod .fp, html.still .frame--ku .fp { animation: none; }
+}
+
+/* A full-width writing surface where the margins are too thin to hold the moving nib.
+   The quarter-turn keeps the tip on the same sampled path as the desktop artwork. */
+.ink-bridge { display: none; }
+@media (min-width: 1181px) {
+  .frame--rn .rn-write { --h: min(var(--ph) * var(--fs), var(--cap), (var(--wrap-left) - 8px) * 2.95); }
+}
+@media (max-width: 1180px) {
+  .frame--rn .rn-write { display: none; }
+  .ink-bridge {
+    display: block; position: relative; pointer-events: none; width: min(100%, 412px);
+    margin: -12px 0 8px; overflow: hidden; aspect-ratio: 2.65;
+    mask-image: linear-gradient(transparent, #000 13%, #000 93%, transparent);
+  }
+  .ink-strip {
+    position: absolute; inset: 50% auto auto 50%; width: 41.6667%; aspect-ratio: 5/12;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+  .ink-strip .rn-ink, .ink-strip .rn-sled { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ink-strip .rn-pencil { position: absolute; height: auto; max-width: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 55%) {
+    html:not(.still) .ink-bridge { view-timeline: --write-across block; }
+    html:not(.still) .ink-strip .rn-ink, html:not(.still) .ink-strip .rn-sled {
+      animation: rn-ink-draw linear both;
+      animation-timeline: --write-across;
+      animation-range: entry 10% cover 55%;
+    }
+    html:not(.still) .ink-strip .rn-sled { animation-name: rn-write; }
+  }
+  /* In browsers without scroll timelines use the exact same keyframes with a paused clock. */
+  .manual-pen .rn-ink, .manual-pen .rn-sled {
+    animation: rn-ink-draw 1s linear var(--pen-time, -1s) both paused;
+  }
+  .manual-pen .rn-sled { animation-name: rn-write; }
+}
+html.still .rn-ink, html.still .rn-sled, html.still .scanner-film .film-card { animation: none; }
+.ink-return {
+  display: inline-flex; align-items: center; gap: 10px; color: var(--text-2); font-size: 13px;
+  line-height: 1.4; text-decoration: none; justify-self: start; min-height: 44px;
+}
+.ink-return svg { flex: none; transform: rotate(-10deg); }
+.ink-return:hover, .ink-return:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: .3em; }
+
+/* The closing room is the same view that hangs in the hall. Only the insect moves. */
+.contact-details { min-width: 0; }
+.lamplight { width: 100%; max-width: 685px; justify-self: center; margin: 24px 0 0; }
+.night-scene {
+  position: relative; isolation: isolate; display: block; overflow: hidden; width: 100%; padding: 0;
+  border: 0; background: transparent; cursor: pointer; color: #fff0cd;
+  aspect-ratio: 1635/962;
+}
+.night-scene > img {
+  display: block; width: 100%; height: auto;
+  mask-image: radial-gradient(ellipse 68% 68% at 50% 47%, #000 46%, transparent 100%);
+}
+.night-scene::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse 31% 52% at 32% 32%, #ffa23b33, transparent),
+              radial-gradient(ellipse 19% 30% at 12% 30%, #afcfff26, transparent);
+}
+.night-flight {
+  position: absolute; z-index: 2; inset: 0; pointer-events: none;
+  transform: translate(46%, 43%);
+}
+.night-flight svg {
+  display: block; position: absolute; width: 32%; height: auto; overflow: visible;
+  transform: translate(-50%, -50%) rotate(var(--bank, -12deg));
+  filter: drop-shadow(0 3px 3px #130a0d) drop-shadow(0 0 9px #ffc26370);
+}
+.night-action {
+  position: absolute; z-index: 3; bottom: 5%; left: 50%; transform: translateX(-50%);
+  font: 500 14px/1.5 var(--sans); white-space: nowrap; text-shadow: 0 1px 5px #000, 0 1px 12px #000;
+  padding: 8px 0; border-bottom: 1px solid #f6c98d88;
+}
+.night-scene:hover .night-action, .night-scene:focus-visible .night-action { border-color: currentColor; }
+.lamplight figcaption { text-align: center; margin: 8px 0 0; text-wrap: balance; }
+.lamplight a { color: var(--accent); text-underline-offset: .25em; }
+@media (min-width: 901px) {
+  .contact-inner.has-scene {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center; column-gap: clamp(32px, 5vw, 76px);
+  }
+  .lamplight { margin-top: 0; }
+  .sills { grid-column: 1 / -1; }
+}
+@media print {
+  .lamplight, .ink-bridge, .ink-return, .scanner-film .film-control { display: none; }
+}

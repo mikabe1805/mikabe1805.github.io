@@ -182,6 +182,7 @@
     }
     function commit(note) {
       bake(); mirror(); pulse();
+      root.dispatchEvent(new CustomEvent("mb:ink"));
       undoBtn.disabled = !history.length;
       root.classList.toggle("has-ink", strokes.length > 0);
       if (note) say(note);
@@ -343,7 +344,9 @@
       scrollRaf = 0;
       if (!scrollOn) return;
       if (used || strokes.length) { stopExample(); return; }
-      var r = surface.getBoundingClientRect(), vh = window.innerHeight || 1;
+      var bounds = MB.rect(root), vh = MB.vh || 1;
+      if (!begun && (bounds.top > vh + 100 || bounds.bottom < -100)) return;
+      var r = surface.getBoundingClientRect();
       if (!r.width) return;
       var yc = r.top + r.height * (688 / PH), seen = r.top < vh && r.bottom > 0;
       var p = MB.clamp((vh * 0.96 - yc) / (vh * 0.32), 0, 1);

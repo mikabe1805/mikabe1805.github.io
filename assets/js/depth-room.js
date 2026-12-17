@@ -297,7 +297,7 @@
     if (!this.visible || document.hidden || MB.reduced()) return false;
     /* tier.js: a browser that draws on the CPU shows the room flattened, so there is no depth for the pointer to move */
     if (MB.lite) { this.target.x = 0; this.target.y = 0; }
-    if (this.windowPointer) {
+    if (this.windowPointer && !MB.lite) {
       var p = MB.pointer;
       if (p.active && MB.fine()) {
         var r = MB.rect(this.el);
@@ -307,6 +307,9 @@
     }
     this.measure();
     if (!this.arrived && this.visibleShare >= ARRIVE_AT - 1e-3) this.arrive();
+    // Once the single image has decoded, the hidden planes no longer need a camera.
+    // Keep measuring arrival above so the hearth can still light on first entry.
+    if (MB.lite && this.el.classList.contains("has-flat")) return false;
     var kc = MB.smooth(0.075, dt), kl = MB.smooth(0.2, dt);
     this.cam.x += (this.target.x - this.cam.x) * kc; this.cam.y += (this.target.y - this.cam.y) * kc;
     this.light.x += (this.target.x - this.light.x) * kl; this.light.y += (this.target.y - this.light.y) * kl;
@@ -316,7 +319,7 @@
   };
 
   Room.prototype.render = function (force) {
-    if (MB.reduced()) {
+    if (MB.reduced() || (MB.lite && this.el.classList.contains("has-flat"))) {
       if (force) this.planes.forEach(function (p) { p.el.style.transform = ""; p.last = ""; });
       return;
     }
@@ -332,8 +335,9 @@
       if (t !== p.last || force) { p.el.style.transform = t; p.last = t; }
     }
     if (this.roomLight && !lite) {
-      this.roomLight.style.setProperty("--lx", (50 + this.light.x * 30).toFixed(1) + "%");
-      this.roomLight.style.setProperty("--ly", (42 + this.light.y * 25).toFixed(1) + "%");
+      var lx = (50 + this.light.x * 30).toFixed(1) + "%", ly = (42 + this.light.y * 25).toFixed(1) + "%";
+      if (lx !== this.lastLX) { this.roomLight.style.setProperty("--lx", lx); this.lastLX = lx; }
+      if (ly !== this.lastLY) { this.roomLight.style.setProperty("--ly", ly); this.lastLY = ly; }
     }
   };
 
@@ -344,6 +348,7 @@
      a viewport of the screen, each swapped only after it has decoded. */
   var hiDone = {};
   function sharpenRoom(room) {
+    if (MB.lite) return;
     MB.$$(".plane > img[data-src-2x]", room.el).forEach(function (img) {
       var hi = img.getAttribute("data-src-2x");
       if (!hi || img.getAttribute("src") === hi) return;
@@ -355,7 +360,7 @@
   }
   function sharpen() {
     var dpr = window.devicePixelRatio || 1;
-    if (dpr < 2 || !matchMedia("(min-width: 700px)").matches || !("IntersectionObserver" in window)) return;
+    if (MB.lite || dpr < 2 || !matchMedia("(min-width: 700px)").matches || !("IntersectionObserver" in window)) return;
     instances.forEach(function (room) {
       if (!room.geo || room.geo.cw * OVER * dpr < CAM_W * 1.25) return;
       var io = new IntersectionObserver(function (es) {

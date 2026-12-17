@@ -113,7 +113,7 @@
   var LIGHT_FOR = { hall: "hall", rod: "rod", kuiper: "kuiper", notes: "notes", knowsy: "knowsy", about: "shell", contact: "shell", shell: "shell" };
   var nav = MB.$(".nav");
   var chip = MB.$(".nav-room"), chipText = chip && MB.$("span", chip);
-  var current = "";
+  var current = "", currentName = "";
   /* the rooms this visitor has entered (a room counts once it reaches the middle of the screen, as the light and the
      nav chip change, or once its case page opens). Kept for the visit in sessionStorage inside try/catch; without
      storage it lasts this page view. The homepage's closing row of sills lights one sill per room entered. */
@@ -134,8 +134,8 @@
   }
   MB.visited = function () { return Object.keys(visited); };
   MB.setWorld = function (world, name) {
-    if (world === current) return;
-    current = world;
+    if (world === current && name === currentName) return;
+    current = world; currentName = name;
     markVisited(world);
     var layer = LIGHT_FOR[world] || "shell";
     lightLayers.forEach(function (l) { l.classList.toggle("on", l.getAttribute("data-light") === layer); });
@@ -148,14 +148,6 @@
     }
   };
   var worldSections = MB.$$("main section[data-world]");
-  if (worldSections.length && "IntersectionObserver" in window) {
-    var worldIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) MB.setWorld(e.target.getAttribute("data-world"), e.target.getAttribute("data-room") || "");
-      });
-    }, { rootMargin: "-45% 0px -45% 0px" });
-    worldSections.forEach(function (s) { worldIO.observe(s); });
-  }
   var startWorld = doc.body.getAttribute("data-world") || (worldSections[0] && worldSections[0].getAttribute("data-world")) || "hall";
   MB.setWorld(startWorld, doc.body.getAttribute("data-room") || "");
   paintSills();
@@ -171,19 +163,28 @@
     navHeld = !!on;
     if (!navHeld && nav && nav.getAttribute("data-world") !== scrimNow) nav.setAttribute("data-world", scrimNow);
   };
-  if (navWrap && worldSections.length) {
-    var scrimDirty = true;
-    addEventListener("scroll", function () { scrimDirty = true; }, { passive: true });
-    MB.onLayout(function () { scrimDirty = true; });
+  if (worldSections.length) {
+    // Use the same cached bounds for the nav and the room under the visitor.
+    // Later rooms are painted above earlier ones where paper overlaps the desk.
+    var lastY;
+    MB.onLayout(function () { lastY = undefined; });
     MB.loop.add(function () {
-      if (!scrimDirty) return false;
-      scrimDirty = false;
-      var y = 40, w = "shell";
-      for (var i = 0; i < worldSections.length; i++) {
-        var r = MB.rect(worldSections[i]);
-        if (r.top <= y && r.bottom > y) { w = worldSections[i].getAttribute("data-world"); break; }
+      if (lastY === MB.scrollY) return false;
+      lastY = MB.scrollY;
+      var centre = MB.vh * .5, room = null, behind = null;
+      for (var i = worldSections.length - 1; i >= 0; i--) {
+        var section = worldSections[i], r = MB.rect(section);
+        if (!room && r.top <= centre && r.bottom > centre) room = section;
+        if (!behind && r.top <= 40 && r.bottom > 40) behind = section;
+        if (room && behind) break;
       }
-      if (w !== scrimNow) { scrimNow = w; navWrap.setAttribute("data-scrim", w); if (!navHeld) nav.setAttribute("data-world", w); }
+      if (room) MB.setWorld(room.getAttribute("data-world"), room.getAttribute("data-room") || "");
+      var w = behind ? behind.getAttribute("data-world") : "shell";
+      if (navWrap && w !== scrimNow) {
+        scrimNow = w;
+        navWrap.setAttribute("data-scrim", w);
+        if (!navHeld) nav.setAttribute("data-world", w);
+      }
       return false;
     });
   }
